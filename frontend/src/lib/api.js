@@ -46,6 +46,19 @@ export const adminUpdateHero = (data, username, password) =>
 export const adminUpdateAbout = (data, username, password) => 
   api.put('/admin/about', data, getAdminConfig(username, password));
 
+// Section Styles Admin
+export const adminUpdateServicesStyles = (data, username, password) => 
+  api.put('/admin/styles/services', data, getAdminConfig(username, password));
+
+export const adminUpdateTestimonialsStyles = (data, username, password) => 
+  api.put('/admin/styles/testimonials', data, getAdminConfig(username, password));
+
+export const adminUpdateBlogStyles = (data, username, password) => 
+  api.put('/admin/styles/blog', data, getAdminConfig(username, password));
+
+export const adminUpdateContactStyles = (data, username, password) => 
+  api.put('/admin/styles/contact', data, getAdminConfig(username, password));
+
 // Services Admin
 export const adminGetServices = (username, password) => 
   api.get('/admin/services', getAdminConfig(username, password));
