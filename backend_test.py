@@ -11,7 +11,7 @@ import json
 import base64
 
 class NoelRiveraAPITester:
-    def __init__(self, base_url="https://rivera-transform.preview.emergentagent.com"):
+    def __init__(self, base_url="https://coaching-hub-103.preview.emergentagent.com"):
         self.base_url = base_url
         self.admin_username = "admin"
         self.admin_password = "noelrivera922"
