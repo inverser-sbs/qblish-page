@@ -1,0 +1,136 @@
+{
+  "project_name": "Noel Rivera - Neurocoaching Executive Portfolio",
+  "design_philosophy": {
+    "persona": "E1 - The Anti-AI Designer",
+    "core_concept": "Neuro-Executive Dark Mode",
+    "emotional_tone": "Authority, Wisdom, Transformation, Energy, Balance",
+    "visual_style": "Dark luxury, deep contrasts, neural-inspired abstract accents, high-end corporate",
+    "theme_strategy": "Force Dark Mode",
+    "universal_rules": [
+      "No gradients on text unless specific 'Neuro-Glow' effect",
+      "Use deep blacks (#121212) over pure blacks (#000000)",
+      "Interactive elements must have a 'Transmutation' effect (color shift on hover)",
+      "Typography must mix Classic Authority (Serif) with Agile Modernity (Sans)"
+    ]
+  },
+  "palette": {
+    "background": {
+      "default": "#121212",
+      "paper": "#1A1A1A",
+      "subtle": "#0A0A0A"
+    },
+    "brand": {
+      "authority_blue": "#1A2B48",
+      "transmuter_violet": "#6A4C93",
+      "energy_orange": "#FF8C42",
+      "evolution_green": "#43AA8B",
+      "carbon_black": "#121212"
+    },
+    "text": {
+      "primary": "#F5F5F7",
+      "secondary": "#A1A1AA",
+      "muted": "#52525B",
+      "inverse": "#121212"
+    },
+    "border": {
+      "default": "rgba(255, 255, 255, 0.1)",
+      "active": "rgba(106, 76, 147, 0.5)"
+    }
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Playfair Display, serif",
+      "body": "Manrope, sans-serif",
+      "accent": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-5xl md:text-7xl font-bold tracking-tight",
+      "h2": "text-4xl md:text-5xl font-semibold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-medium",
+      "body": "text-base md:text-lg leading-relaxed text-gray-300",
+      "caption": "text-sm font-mono tracking-wider uppercase text-gray-500"
+    }
+  },
+  "layout_strategies": {
+    "grid_system": "Bento Grid (Mode A - Tetris) for Services and Portfolio",
+    "spacing": "Generous (2x standard). Use p-8 to p-24 for section padding.",
+    "containers": "Max-width 1400px centered. Glassmorphic cards for content.",
+    "alignment": "Left-aligned text for readability, Asymmetrical layouts for visual interest."
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-brand-energy_orange text-brand-carbon_black hover:bg-white transition-all duration-300 font-semibold px-8 py-4 rounded-full",
+      "secondary": "border border-white/20 text-white hover:bg-white/10 hover:border-white/50 transition-all duration-300 px-8 py-4 rounded-full",
+      "ghost": "text-brand-transmuter_violet hover:text-white transition-colors duration-200"
+    },
+    "cards": {
+      "style": "bg-white/5 backdrop-blur-md border border-white/10 hover:border-brand-transmuter_violet/50 transition-all duration-500 rounded-2xl p-8",
+      "hover_effect": "translate-y-[-4px] shadow-2xl shadow-brand-transmuter_violet/10"
+    },
+    "inputs": {
+      "style": "bg-white/5 border border-white/10 focus:border-brand-transmuter_violet focus:ring-1 focus:ring-brand-transmuter_violet rounded-lg p-4 text-white placeholder-gray-500"
+    }
+  },
+  "assets": {
+    "hero_image": "https://images.pexels.com/photos/32145232/pexels-photo-32145232.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "hero_image_alt": "Noel Rivera Executive Portrait",
+    "about_image": "https://images.unsplash.com/photo-10657877/pexels-photo-10657877.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "services_bg": "https://images.unsplash.com/photo-1763445789138-51df1f3ac7b2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMG5ldXJhbCUyMG5ldHdvcmslMjBkYXRhJTIwZmxvdyUyMGJsdWUlMjB2aW9sZXQlMjBkYXJrJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzE3NTEzMzl8MA&ixlib=rb-4.1.0&q=85",
+    "coaching_session": "https://images.unsplash.com/photo-1758520145178-29eafeda9908?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwyfHxjb3Jwb3JhdGUlMjBleGVjdXRpdmUlMjBjb2FjaGluZyUyMHNlc3Npb24lMjBtb2Rlcm4lMjBvZmZpY2UlMjBkYXJrJTIwYWVzdGhldGljfGVufDB8fHx8MTc3MTc1MTMzN3ww&ixlib=rb-4.1.0&q=85",
+    "team_meeting": "https://images.unsplash.com/photo-1764690690771-b4522d66b433?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzF8MHwxfHNlYXJjaHwxfHxhZ2lsZSUyMGJ1c2luZXNzJTIwdGVhbSUyMG1lZXRpbmclMjBrYW5iYW4lMjBib2FyZCUyMG1vZGVybnxlbnwwfHx8fDE3NzE3NTEzNDB8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "sections_structure": {
+    "header": {
+      "type": "fixed",
+      "style": "glassmorphism",
+      "content": ["Logo (Text: NOEL RIVERA)", "Nav: About, Services, Blog, Contact", "CTA: Iniciar"]
+    },
+    "hero": {
+      "layout": "Asymmetrical Split",
+      "content": {
+        "badge": "18+ Años de Maestría Corporativa",
+        "headline": "Transformación Agile & Neurocoaching Ejecutivo",
+        "subheadline": "Potencia tu liderazgo y desbloquea tu mente con estrategias probadas en el mundo corporativo.",
+        "cta_primary": "Iniciar Transformación",
+        "cta_secondary": "Conocer mi Historia"
+      }
+    },
+    "about": {
+      "layout": "Image Left, Text Right (ZigZag)",
+      "focus": "Storytelling: From Corporate Executive to Mentor Partner",
+      "stats": ["18+ Años Exp", "Neurocoach Certificado", "Trainer INVERSER"]
+    },
+    "services": {
+      "layout": "Bento Grid (Mode A)",
+      "items": [
+        { "title": "Certificación Neurocoaching", "icon": "BrainCircuit", "color": "text-brand-transmuter_violet" },
+        { "title": "Mentor & Partner Program", "icon": "Handshake", "color": "text-brand-authority_blue" },
+        { "title": "iProfesional", "icon": "Briefcase", "color": "text-brand-energy_orange" },
+        { "title": "InverSer Experience", "icon": "Sparkles", "color": "text-brand-evolution_green" }
+      ]
+    },
+    "testimonials": {
+      "layout": "Infinite Marquee or Carousel",
+      "style": "Minimalist Dark Cards"
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. FIRST: Install 'lucide-react', 'framer-motion', 'clsx', 'tailwind-merge' if not present.",
+    "2. Configure 'tailwind.config.js' to include the specific palette in 'theme.extend.colors'.",
+    "3. Set 'body' background to #121212 in index.css.",
+    "4. Import 'Playfair Display' and 'Manrope' from Google Fonts in index.css.",
+    "5. Create reusable UI components in 'src/components/ui' using the design rules.",
+    "6. Use the provided Image URLs. DO NOT leave placeholders.",
+    "7. Ensure all 'data-testid' attributes are added for testing.",
+    "8. For the Hero, ensure the image of the man is properly masked or blended into the dark background.",
+    "9. Use 'framer-motion' for subtle entrance animations (fade-up) on all sections."
+  ],
+  "universal_guidelines": [
+    "Don't make generic centered layouts.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "Never use AI assistant Emoji characters.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable."
+  ]
+}
