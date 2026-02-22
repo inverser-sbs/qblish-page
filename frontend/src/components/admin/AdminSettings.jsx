@@ -8,6 +8,28 @@ import { Button } from '@/components/ui/button';
 import { fetchSettings, adminUpdateSettings } from '@/lib/api';
 import { toast } from 'sonner';
 
+const ColorInput = ({ id, label, value, onChange }) => (
+  <div className="space-y-2">
+    <Label htmlFor={id} className="text-gray-300 text-sm">{label}</Label>
+    <div className="flex gap-2">
+      <Input
+        type="color"
+        id={id}
+        name={id}
+        value={value || '#121212'}
+        onChange={onChange}
+        className="w-12 h-10 p-1 bg-transparent border-white/10 cursor-pointer"
+      />
+      <Input
+        value={value || '#121212'}
+        name={id}
+        onChange={onChange}
+        className="flex-1 bg-white/5 border-white/10 text-white font-mono text-sm"
+      />
+    </div>
+  </div>
+);
+
 const AdminSettings = ({ auth }) => {
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -165,99 +187,124 @@ const AdminSettings = ({ auth }) => {
           </CardContent>
         </Card>
 
-        {/* Colors */}
+        {/* Brand Colors */}
         <Card className="bg-white/5 border-white/10">
           <CardHeader>
             <CardTitle className="text-white">Colores de Marca</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="primary_color" className="text-gray-300">Color Primario</Label>
-                <div className="flex gap-2">
-                  <Input
-                    type="color"
-                    id="primary_color"
-                    name="primary_color"
-                    value={settings?.primary_color || '#1A2B48'}
-                    onChange={handleChange}
-                    className="w-12 h-10 p-1 bg-transparent border-white/10"
-                  />
-                  <Input
-                    value={settings?.primary_color || '#1A2B48'}
-                    name="primary_color"
-                    onChange={handleChange}
-                    className="flex-1 bg-white/5 border-white/10 text-white"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="secondary_color" className="text-gray-300">Color Secundario</Label>
-                <div className="flex gap-2">
-                  <Input
-                    type="color"
-                    id="secondary_color"
-                    name="secondary_color"
-                    value={settings?.secondary_color || '#6A4C93'}
-                    onChange={handleChange}
-                    className="w-12 h-10 p-1 bg-transparent border-white/10"
-                  />
-                  <Input
-                    value={settings?.secondary_color || '#6A4C93'}
-                    name="secondary_color"
-                    onChange={handleChange}
-                    className="flex-1 bg-white/5 border-white/10 text-white"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="accent_color" className="text-gray-300">Color de Acento</Label>
-                <div className="flex gap-2">
-                  <Input
-                    type="color"
-                    id="accent_color"
-                    name="accent_color"
-                    value={settings?.accent_color || '#FF8C42'}
-                    onChange={handleChange}
-                    className="w-12 h-10 p-1 bg-transparent border-white/10"
-                  />
-                  <Input
-                    value={settings?.accent_color || '#FF8C42'}
-                    name="accent_color"
-                    onChange={handleChange}
-                    className="flex-1 bg-white/5 border-white/10 text-white"
-                  />
-                </div>
-              </div>
+              <ColorInput 
+                id="primary_color" 
+                label="Azul Autoridad" 
+                value={settings?.primary_color} 
+                onChange={handleChange}
+              />
+              <ColorInput 
+                id="secondary_color" 
+                label="Violeta Transmutador" 
+                value={settings?.secondary_color} 
+                onChange={handleChange}
+              />
+              <ColorInput 
+                id="accent_color" 
+                label="Anaranjado Energía" 
+                value={settings?.accent_color} 
+                onChange={handleChange}
+              />
+              <ColorInput 
+                id="green_color" 
+                label="Verde Evolutivo" 
+                value={settings?.green_color} 
+                onChange={handleChange}
+              />
             </div>
           </CardContent>
         </Card>
 
-        {/* Typography */}
+        {/* Background Colors - NEW */}
         <Card className="bg-white/5 border-white/10">
+          <CardHeader>
+            <CardTitle className="text-white">Colores de Fondo (Secciones)</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <ColorInput 
+                id="bg_main" 
+                label="Fondo Principal" 
+                value={settings?.bg_main} 
+                onChange={handleChange}
+              />
+              <ColorInput 
+                id="bg_hero" 
+                label="Fondo Hero" 
+                value={settings?.bg_hero} 
+                onChange={handleChange}
+              />
+              <ColorInput 
+                id="bg_about" 
+                label="Fondo Sobre Mí" 
+                value={settings?.bg_about} 
+                onChange={handleChange}
+              />
+              <ColorInput 
+                id="bg_services" 
+                label="Fondo Servicios" 
+                value={settings?.bg_services} 
+                onChange={handleChange}
+              />
+              <ColorInput 
+                id="bg_testimonials" 
+                label="Fondo Testimonios" 
+                value={settings?.bg_testimonials} 
+                onChange={handleChange}
+              />
+              <ColorInput 
+                id="bg_blog" 
+                label="Fondo Blog" 
+                value={settings?.bg_blog} 
+                onChange={handleChange}
+              />
+              <ColorInput 
+                id="bg_contact" 
+                label="Fondo Contacto" 
+                value={settings?.bg_contact} 
+                onChange={handleChange}
+              />
+            </div>
+            <p className="text-xs text-gray-500 mt-2">
+              Sugerencia: usa tonos más claros como #1E2832, #243442, o #2A3A4A para secciones más visibles
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Typography */}
+        <Card className="bg-white/5 border-white/10 lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-white">Tipografía</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="font_heading" className="text-gray-300">Fuente de Títulos</Label>
-              <Input
-                id="font_heading"
-                name="font_heading"
-                value={settings?.font_heading || 'Playfair Display'}
-                onChange={handleChange}
-                className="bg-white/5 border-white/10 text-white"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="font_body" className="text-gray-300">Fuente de Cuerpo</Label>
-              <Input
-                id="font_body"
-                name="font_body"
-                value={settings?.font_body || 'Manrope'}
-                onChange={handleChange}
-                className="bg-white/5 border-white/10 text-white"
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="font_heading" className="text-gray-300">Fuente de Títulos</Label>
+                <Input
+                  id="font_heading"
+                  name="font_heading"
+                  value={settings?.font_heading || 'Playfair Display'}
+                  onChange={handleChange}
+                  className="bg-white/5 border-white/10 text-white"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="font_body" className="text-gray-300">Fuente de Cuerpo</Label>
+                <Input
+                  id="font_body"
+                  name="font_body"
+                  value={settings?.font_body || 'Manrope'}
+                  onChange={handleChange}
+                  className="bg-white/5 border-white/10 text-white"
+                />
+              </div>
             </div>
           </CardContent>
         </Card>
