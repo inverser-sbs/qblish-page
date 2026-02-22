@@ -289,8 +289,12 @@ const AdminPage = () => {
             <Route path="hero" element={<AdminHero auth={auth} />} />
             <Route path="about" element={<AdminAbout auth={auth} />} />
             <Route path="services" element={<AdminServices auth={auth} />} />
+            <Route path="services-styles" element={<AdminServicesStyles auth={auth} />} />
             <Route path="testimonials" element={<AdminTestimonials auth={auth} />} />
+            <Route path="testimonials-styles" element={<AdminTestimonialsStyles auth={auth} />} />
             <Route path="blog" element={<AdminBlog auth={auth} />} />
+            <Route path="blog-styles" element={<AdminBlogStyles auth={auth} />} />
+            <Route path="contact-styles" element={<AdminContactStyles auth={auth} />} />
             <Route path="contacts" element={<AdminContacts auth={auth} />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
