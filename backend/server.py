@@ -78,6 +78,7 @@ class SiteSettings(BaseModel):
 class HeroSection(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default="hero")
+    # Content
     badge_text: str = "18+ Años de Maestría Corporativa"
     headline: str = "NOEL RIVERA"
     subheadline: str = "Agile Business Coach"
@@ -88,11 +89,20 @@ class HeroSection(BaseModel):
     cta_secondary_link: str = "#sobre-mi"
     hero_image_url: str = "https://images.pexels.com/photos/32145232/pexels-photo-32145232.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
     keywords: List[str] = ["PNL", "AGILE", "BI", "NEUROCOACHING™"]
+    # Styles
+    bg_color: str = "#0A0F14"
+    text_color: str = "#FFFFFF"
+    accent_color: str = "#6A4C93"
+    badge_bg_color: str = "rgba(255,255,255,0.1)"
+    badge_text_color: str = "#FF8C42"
+    font_headline: str = "Playfair Display"
+    font_body: str = "Manrope"
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class AboutSection(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default="about")
+    # Content
     section_title: str = "Mi Historia"
     subtitle: str = "Del Ejecutivo Corporativo al Mentor Transformador"
     content: str = """Durante casi dos décadas, me oculté tras una armadura técnica. Construí procesos, diseñé estructuras y busqué la perfección. Pero a mis 54 años, bajo la frecuencia del 9 (el Sabio) y la vibración maestra del 22 (el Constructor), he decidido soltar el apodo para reclamar mi nombre.
@@ -106,6 +116,80 @@ Mi existencia no se trata de lo que digo, sino de lo que mis acciones logran en 
         {"value": "PNL", "label": "Certificado"},
         {"value": "INVERSER", "label": "Mentor Partner"}
     ]
+    # Styles
+    bg_color: str = "#141B22"
+    text_color: str = "#FFFFFF"
+    subtitle_color: str = "#FF8C42"
+    accent_color: str = "#6A4C93"
+    stat_color: str = "#FF8C42"
+    font_title: str = "Playfair Display"
+    font_body: str = "Manrope"
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Section Styles for Services, Testimonials, Blog, Contact
+class ServicesStyles(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default="services_styles")
+    bg_color: str = "#0F1419"
+    text_color: str = "#FFFFFF"
+    card_bg_color: str = "rgba(255,255,255,0.08)"
+    card_border_color: str = "rgba(255,255,255,0.15)"
+    accent_color: str = "#6A4C93"
+    font_title: str = "Playfair Display"
+    font_body: str = "Manrope"
+    section_title: str = "Servicios & Programas"
+    section_subtitle: str = "Qué hay para ti en Inverser SBS"
+    section_description: str = "Integro competencias, habilidades y experiencia para darte asesoría técnica y estratégica empresarial."
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TestimonialsStyles(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default="testimonials_styles")
+    bg_color: str = "#1A2B48"
+    text_color: str = "#FFFFFF"
+    card_bg_color: str = "rgba(255,255,255,0.08)"
+    card_border_color: str = "rgba(255,255,255,0.15)"
+    accent_color: str = "#FF8C42"
+    star_color: str = "#FF8C42"
+    font_title: str = "Playfair Display"
+    font_body: str = "Manrope"
+    section_title: str = "Lo que dicen mis clientes"
+    section_subtitle: str = "Testimonios"
+    section_description: str = "Historias reales de transformación y evolución sostenida."
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BlogStyles(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default="blog_styles")
+    bg_color: str = "#0F1419"
+    text_color: str = "#FFFFFF"
+    card_bg_color: str = "rgba(255,255,255,0.08)"
+    card_border_color: str = "rgba(255,255,255,0.15)"
+    accent_color: str = "#6A4C93"
+    category_bg_color: str = "rgba(106,76,147,0.8)"
+    font_title: str = "Playfair Display"
+    font_body: str = "Manrope"
+    section_title: str = "Artículos & Insights"
+    section_subtitle: str = "Blog & Recursos"
+    section_description: str = "Reflexiones sobre liderazgo, transformación y evolución empresarial."
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ContactStyles(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default="contact_styles")
+    bg_color: str = "#141B22"
+    text_color: str = "#FFFFFF"
+    form_bg_color: str = "rgba(255,255,255,0.08)"
+    input_bg_color: str = "rgba(255,255,255,0.05)"
+    input_border_color: str = "rgba(255,255,255,0.1)"
+    button_bg_color: str = "#FF8C42"
+    button_text_color: str = "#0F1419"
+    accent_color: str = "#6A4C93"
+    font_title: str = "Playfair Display"
+    font_body: str = "Manrope"
+    section_title: str = "Inicia tu Transformación"
+    section_subtitle: str = "Contacto"
+    section_description: str = "¿Listo para dar el primer paso hacia tu evolución sostenida? Completa el formulario y me pondré en contacto contigo."
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class Service(BaseModel):
