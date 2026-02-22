@@ -734,12 +734,12 @@ async def admin_get_contacts(username: str = Depends(verify_admin)):
     return [deserialize_datetime(c, ["created_at"]) for c in contacts]
 
 @api_router.put("/admin/contacts/{contact_id}/status")
-async def admin_update_contact_status(contact_id: str, status: str, notes: str = "", username: str = Depends(verify_admin)):
-    if status not in ["new", "contacted", "converted", "archived"]:
+async def admin_update_contact_status(contact_id: str, data: ContactStatusUpdate, username: str = Depends(verify_admin)):
+    if data.status not in ["new", "contacted", "converted", "archived"]:
         raise HTTPException(status_code=400, detail="Estado inválido")
     result = await db.contacts.update_one(
         {"id": contact_id}, 
-        {"$set": {"status": status, "notes": notes}}
+        {"$set": {"status": data.status, "notes": data.notes}}
     )
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Contacto no encontrado")
