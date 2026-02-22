@@ -127,13 +127,19 @@ const AdminSidebar = ({ isOpen, onClose, onLogout }) => {
 
   const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/admin' },
-    { icon: Settings, label: 'Configuración', path: '/admin/settings' },
-    { icon: FileText, label: 'Hero', path: '/admin/hero' },
+    { icon: Settings, label: 'General', path: '/admin/settings' },
+    { type: 'divider', label: 'Secciones' },
+    { icon: Home, label: 'Hero', path: '/admin/hero' },
     { icon: Users, label: 'Sobre Mí', path: '/admin/about' },
-    { icon: FileText, label: 'Servicios', path: '/admin/services' },
-    { icon: Star, label: 'Testimonios', path: '/admin/testimonials' },
-    { icon: FileText, label: 'Blog', path: '/admin/blog' },
-    { icon: MessageSquare, label: 'Contactos', path: '/admin/contacts' },
+    { icon: Briefcase, label: 'Servicios', path: '/admin/services' },
+    { icon: Palette, label: 'Estilos Servicios', path: '/admin/services-styles', indent: true },
+    { icon: Quote, label: 'Testimonios', path: '/admin/testimonials' },
+    { icon: Palette, label: 'Estilos Testimonios', path: '/admin/testimonials-styles', indent: true },
+    { icon: BookOpen, label: 'Blog', path: '/admin/blog' },
+    { icon: Palette, label: 'Estilos Blog', path: '/admin/blog-styles', indent: true },
+    { icon: Mail, label: 'Contacto Estilos', path: '/admin/contact-styles' },
+    { type: 'divider', label: 'Gestión' },
+    { icon: MessageSquare, label: 'Leads / Contactos', path: '/admin/contacts' },
   ];
 
   const isActive = (path) => location.pathname === path;
