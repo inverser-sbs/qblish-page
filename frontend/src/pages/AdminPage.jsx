@@ -208,9 +208,6 @@ const AdminSidebar = ({ isOpen, onClose, onLogout }) => {
                 </button>
               );
             })}
-                )}
-              </button>
-            ))}
           </nav>
         </div>
 
