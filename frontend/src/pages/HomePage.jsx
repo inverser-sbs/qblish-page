@@ -13,7 +13,11 @@ import {
   fetchAbout, 
   fetchServices, 
   fetchTestimonials, 
-  fetchBlogPosts 
+  fetchBlogPosts,
+  fetchServicesStyles,
+  fetchTestimonialsStyles,
+  fetchBlogStyles,
+  fetchContactStyles
 } from '@/lib/api';
 
 const HomePage = () => {
@@ -22,8 +26,12 @@ const HomePage = () => {
   const [hero, setHero] = useState(null);
   const [about, setAbout] = useState(null);
   const [services, setServices] = useState([]);
+  const [servicesStyles, setServicesStyles] = useState(null);
   const [testimonials, setTestimonials] = useState([]);
+  const [testimonialsStyles, setTestimonialsStyles] = useState(null);
   const [blogPosts, setBlogPosts] = useState([]);
+  const [blogStyles, setBlogStyles] = useState(null);
+  const [contactStyles, setContactStyles] = useState(null);
 
   useEffect(() => {
     const loadData = async () => {
@@ -33,23 +41,35 @@ const HomePage = () => {
           heroRes,
           aboutRes,
           servicesRes,
+          servicesStylesRes,
           testimonialsRes,
-          blogRes
+          testimonialsStylesRes,
+          blogRes,
+          blogStylesRes,
+          contactStylesRes
         ] = await Promise.all([
           fetchSettings(),
           fetchHero(),
           fetchAbout(),
           fetchServices(),
+          fetchServicesStyles(),
           fetchTestimonials(),
-          fetchBlogPosts()
+          fetchTestimonialsStyles(),
+          fetchBlogPosts(),
+          fetchBlogStyles(),
+          fetchContactStyles()
         ]);
 
         setSettings(settingsRes.data);
         setHero(heroRes.data);
         setAbout(aboutRes.data);
         setServices(servicesRes.data);
+        setServicesStyles(servicesStylesRes.data);
         setTestimonials(testimonialsRes.data);
+        setTestimonialsStyles(testimonialsStylesRes.data);
         setBlogPosts(blogRes.data);
+        setBlogStyles(blogStylesRes.data);
+        setContactStyles(contactStylesRes.data);
       } catch (error) {
         console.error('Error loading data:', error);
       } finally {
@@ -59,24 +79,6 @@ const HomePage = () => {
 
     loadData();
   }, []);
-
-  // Apply dynamic CSS variables from settings
-  useEffect(() => {
-    if (settings) {
-      const root = document.documentElement;
-      root.style.setProperty('--bg-main', settings.bg_main || '#0F1419');
-      root.style.setProperty('--bg-hero', settings.bg_hero || '#0A0F14');
-      root.style.setProperty('--bg-about', settings.bg_about || '#141B22');
-      root.style.setProperty('--bg-services', settings.bg_services || '#0F1419');
-      root.style.setProperty('--bg-testimonials', settings.bg_testimonials || '#1A2B48');
-      root.style.setProperty('--bg-blog', settings.bg_blog || '#0F1419');
-      root.style.setProperty('--bg-contact', settings.bg_contact || '#141B22');
-      root.style.setProperty('--brand-primary', settings.primary_color || '#1A2B48');
-      root.style.setProperty('--brand-secondary', settings.secondary_color || '#6A4C93');
-      root.style.setProperty('--brand-accent', settings.accent_color || '#FF8C42');
-      root.style.setProperty('--brand-green', settings.green_color || '#43AA8B');
-    }
-  }, [settings]);
 
   if (loading) {
     return (
@@ -90,32 +92,20 @@ const HomePage = () => {
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: settings?.bg_main || '#0F1419' }} data-testid="home-page">
+    <div className="min-h-screen bg-[#0F1419]" data-testid="home-page">
       <Header settings={settings} />
       <main>
-        <div style={{ backgroundColor: settings?.bg_hero || '#0A0F14' }}>
-          <HeroSection data={hero} settings={settings} />
-        </div>
+        <HeroSection data={hero} />
         <div className="section-divider" />
-        <div style={{ backgroundColor: settings?.bg_about || '#141B22' }}>
-          <AboutSection data={about} settings={settings} />
-        </div>
+        <AboutSection data={about} />
         <div className="section-divider" />
-        <div style={{ backgroundColor: settings?.bg_services || '#0F1419' }}>
-          <ServicesSection services={services} settings={settings} />
-        </div>
+        <ServicesSection services={services} styles={servicesStyles} />
         <div className="section-divider" />
-        <div style={{ backgroundColor: settings?.bg_testimonials || '#1A2B48' }}>
-          <TestimonialsSection testimonials={testimonials} settings={settings} />
-        </div>
+        <TestimonialsSection testimonials={testimonials} styles={testimonialsStyles} />
         <div className="section-divider" />
-        <div style={{ backgroundColor: settings?.bg_blog || '#0F1419' }}>
-          <BlogSection posts={blogPosts} settings={settings} />
-        </div>
+        <BlogSection posts={blogPosts} styles={blogStyles} />
         <div className="section-divider" />
-        <div style={{ backgroundColor: settings?.bg_contact || '#141B22' }}>
-          <ContactSection settings={settings} />
-        </div>
+        <ContactSection settings={settings} styles={contactStyles} />
       </main>
       <Footer settings={settings} />
     </div>
