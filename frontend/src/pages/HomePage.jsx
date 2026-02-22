@@ -60,6 +60,24 @@ const HomePage = () => {
     loadData();
   }, []);
 
+  // Apply dynamic CSS variables from settings
+  useEffect(() => {
+    if (settings) {
+      const root = document.documentElement;
+      root.style.setProperty('--bg-main', settings.bg_main || '#0F1419');
+      root.style.setProperty('--bg-hero', settings.bg_hero || '#0A0F14');
+      root.style.setProperty('--bg-about', settings.bg_about || '#141B22');
+      root.style.setProperty('--bg-services', settings.bg_services || '#0F1419');
+      root.style.setProperty('--bg-testimonials', settings.bg_testimonials || '#1A2B48');
+      root.style.setProperty('--bg-blog', settings.bg_blog || '#0F1419');
+      root.style.setProperty('--bg-contact', settings.bg_contact || '#141B22');
+      root.style.setProperty('--brand-primary', settings.primary_color || '#1A2B48');
+      root.style.setProperty('--brand-secondary', settings.secondary_color || '#6A4C93');
+      root.style.setProperty('--brand-accent', settings.accent_color || '#FF8C42');
+      root.style.setProperty('--brand-green', settings.green_color || '#43AA8B');
+    }
+  }, [settings]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -72,20 +90,32 @@ const HomePage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background" data-testid="home-page">
+    <div className="min-h-screen" style={{ backgroundColor: settings?.bg_main || '#0F1419' }} data-testid="home-page">
       <Header settings={settings} />
       <main>
-        <HeroSection data={hero} />
+        <div style={{ backgroundColor: settings?.bg_hero || '#0A0F14' }}>
+          <HeroSection data={hero} settings={settings} />
+        </div>
         <div className="section-divider" />
-        <AboutSection data={about} />
+        <div style={{ backgroundColor: settings?.bg_about || '#141B22' }}>
+          <AboutSection data={about} settings={settings} />
+        </div>
         <div className="section-divider" />
-        <ServicesSection services={services} />
+        <div style={{ backgroundColor: settings?.bg_services || '#0F1419' }}>
+          <ServicesSection services={services} settings={settings} />
+        </div>
         <div className="section-divider" />
-        <TestimonialsSection testimonials={testimonials} />
+        <div style={{ backgroundColor: settings?.bg_testimonials || '#1A2B48' }}>
+          <TestimonialsSection testimonials={testimonials} settings={settings} />
+        </div>
         <div className="section-divider" />
-        <BlogSection posts={blogPosts} />
+        <div style={{ backgroundColor: settings?.bg_blog || '#0F1419' }}>
+          <BlogSection posts={blogPosts} settings={settings} />
+        </div>
         <div className="section-divider" />
-        <ContactSection settings={settings} />
+        <div style={{ backgroundColor: settings?.bg_contact || '#141B22' }}>
+          <ContactSection settings={settings} />
+        </div>
       </main>
       <Footer settings={settings} />
     </div>
