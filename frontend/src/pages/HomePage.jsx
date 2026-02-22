@@ -51,6 +51,7 @@ const HomePage = () => {
   const [blogPosts, setBlogPosts] = useState([]);
   const [blogStyles, setBlogStyles] = useState(null);
   const [contactStyles, setContactStyles] = useState(null);
+  const [widgets, setWidgets] = useState([]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -65,7 +66,8 @@ const HomePage = () => {
           testimonialsStylesRes,
           blogRes,
           blogStylesRes,
-          contactStylesRes
+          contactStylesRes,
+          widgetsRes
         ] = await Promise.all([
           fetchSettings(),
           fetchHero(),
@@ -76,7 +78,8 @@ const HomePage = () => {
           fetchTestimonialsStyles(),
           fetchBlogPosts(),
           fetchBlogStyles(),
-          fetchContactStyles()
+          fetchContactStyles(),
+          fetchWidgets()
         ]);
 
         setSettings(settingsRes.data);
