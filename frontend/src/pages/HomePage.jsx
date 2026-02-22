@@ -17,8 +17,27 @@ import {
   fetchServicesStyles,
   fetchTestimonialsStyles,
   fetchBlogStyles,
-  fetchContactStyles
+  fetchContactStyles,
+  fetchWidgets
 } from '@/lib/api';
+
+// Widget component to render HTML widgets
+const HtmlWidgetRenderer = ({ widgets, location }) => {
+  const locationWidgets = widgets.filter(w => w.location === location);
+  if (locationWidgets.length === 0) return null;
+  
+  return (
+    <div className="widget-container" data-testid={`widgets-${location}`}>
+      {locationWidgets.map(widget => (
+        <div 
+          key={widget.id} 
+          className="widget-item"
+          dangerouslySetInnerHTML={{ __html: widget.html_content }}
+        />
+      ))}
+    </div>
+  );
+};
 
 const HomePage = () => {
   const [loading, setLoading] = useState(true);
