@@ -37,7 +37,7 @@ const AdminContacts = ({ auth }) => {
 
   const handleStatusChange = async (contactId, newStatus) => {
     try {
-      await adminUpdateContactStatus(contactId, newStatus, '', auth.username, auth.password);
+      await adminUpdateContactStatus(contactId, { status: newStatus, notes: '' }, auth.username, auth.password);
       toast.success('Estado actualizado');
       loadContacts();
     } catch (error) {
