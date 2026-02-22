@@ -358,6 +358,47 @@ async def get_about():
         return default_about
     return deserialize_datetime(about, ["updated_at"])
 
+# Section Styles (Public - Read Only)
+@api_router.get("/styles/services", response_model=ServicesStyles)
+async def get_services_styles():
+    styles = await db.services_styles.find_one({"id": "services_styles"}, {"_id": 0})
+    if not styles:
+        default_styles = ServicesStyles()
+        doc = serialize_datetime(default_styles.model_dump())
+        await db.services_styles.insert_one(doc)
+        return default_styles
+    return deserialize_datetime(styles, ["updated_at"])
+
+@api_router.get("/styles/testimonials", response_model=TestimonialsStyles)
+async def get_testimonials_styles():
+    styles = await db.testimonials_styles.find_one({"id": "testimonials_styles"}, {"_id": 0})
+    if not styles:
+        default_styles = TestimonialsStyles()
+        doc = serialize_datetime(default_styles.model_dump())
+        await db.testimonials_styles.insert_one(doc)
+        return default_styles
+    return deserialize_datetime(styles, ["updated_at"])
+
+@api_router.get("/styles/blog", response_model=BlogStyles)
+async def get_blog_styles():
+    styles = await db.blog_styles.find_one({"id": "blog_styles"}, {"_id": 0})
+    if not styles:
+        default_styles = BlogStyles()
+        doc = serialize_datetime(default_styles.model_dump())
+        await db.blog_styles.insert_one(doc)
+        return default_styles
+    return deserialize_datetime(styles, ["updated_at"])
+
+@api_router.get("/styles/contact", response_model=ContactStyles)
+async def get_contact_styles():
+    styles = await db.contact_styles.find_one({"id": "contact_styles"}, {"_id": 0})
+    if not styles:
+        default_styles = ContactStyles()
+        doc = serialize_datetime(default_styles.model_dump())
+        await db.contact_styles.insert_one(doc)
+        return default_styles
+    return deserialize_datetime(styles, ["updated_at"])
+
 # Services (Public - Read Only)
 @api_router.get("/services", response_model=List[Service])
 async def get_services():
