@@ -187,25 +187,13 @@ const AdminAbout = ({ auth }) => {
                 <CardDescription>Tu foto de perfil</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="image_url" className="text-gray-300">URL de la Imagen</Label>
-                  <Input
-                    id="image_url"
-                    name="image_url"
-                    value={about?.image_url || ''}
-                    onChange={handleChange}
-                    className="bg-white/5 border-white/10 text-white"
-                  />
-                </div>
-                {about?.image_url && (
-                  <div className="rounded-lg overflow-hidden">
-                    <img 
-                      src={about.image_url} 
-                      alt="Preview" 
-                      className="w-full h-48 object-cover"
-                    />
-                  </div>
-                )}
+                <ImageInput
+                  id="image_url"
+                  label="Foto de Perfil"
+                  value={about?.image_url || ''}
+                  onChange={handleChange}
+                  auth={auth}
+                />
               </CardContent>
             </Card>
 
