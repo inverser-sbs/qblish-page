@@ -17,7 +17,9 @@ import {
   Briefcase,
   Quote,
   BookOpen,
-  Mail
+  Mail,
+  Image,
+  Code
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +36,8 @@ import AdminServices from '@/components/admin/AdminServices';
 import AdminTestimonials from '@/components/admin/AdminTestimonials';
 import AdminBlog from '@/components/admin/AdminBlog';
 import AdminContacts from '@/components/admin/AdminContacts';
+import AdminWidgets from '@/components/admin/AdminWidgets';
+import AdminMedia from '@/components/admin/AdminMedia';
 import { 
   AdminServicesStyles, 
   AdminTestimonialsStyles, 
