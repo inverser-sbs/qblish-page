@@ -52,11 +52,23 @@ class SiteSettings(BaseModel):
     site_name: str = "NOEL RIVERA"
     tagline: str = "Agile Business Coach"
     logo_url: Optional[str] = None
+    # Brand Colors
     primary_color: str = "#1A2B48"
     secondary_color: str = "#6A4C93"
     accent_color: str = "#FF8C42"
+    green_color: str = "#43AA8B"
+    # Background Colors
+    bg_main: str = "#0F1419"
+    bg_hero: str = "#0A0F14"
+    bg_about: str = "#141B22"
+    bg_services: str = "#0F1419"
+    bg_testimonials: str = "#1A2B48"
+    bg_blog: str = "#0F1419"
+    bg_contact: str = "#141B22"
+    # Typography
     font_heading: str = "Playfair Display"
     font_body: str = "Manrope"
+    # Social Links
     social_linkedin: str = "https://linkedin.com/in/noelrivera922"
     social_instagram: str = "https://instagram.com/noelrivera922"
     social_facebook: str = "https://facebook.com/noelrivera922"
