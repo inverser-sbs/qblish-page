@@ -239,25 +239,13 @@ const AdminHero = ({ auth }) => {
                 <CardDescription>Imagen de fondo del hero</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="hero_image_url" className="text-gray-300">URL de la Imagen</Label>
-                  <Input
-                    id="hero_image_url"
-                    name="hero_image_url"
-                    value={hero?.hero_image_url || ''}
-                    onChange={handleChange}
-                    className="bg-white/5 border-white/10 text-white"
-                  />
-                </div>
-                {hero?.hero_image_url && (
-                  <div className="rounded-lg overflow-hidden">
-                    <img 
-                      src={hero.hero_image_url} 
-                      alt="Preview" 
-                      className="w-full h-48 object-cover"
-                    />
-                  </div>
-                )}
+                <ImageInput
+                  id="hero_image_url"
+                  label="Imagen del Hero"
+                  value={hero?.hero_image_url || ''}
+                  onChange={handleChange}
+                  auth={auth}
+                />
               </CardContent>
             </Card>
 
