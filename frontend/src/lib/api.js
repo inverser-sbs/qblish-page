@@ -20,6 +20,12 @@ export const fetchBlogPosts = () => api.get('/blog');
 export const fetchBlogPost = (slug) => api.get(`/blog/${slug}`);
 export const submitContact = (data) => api.post('/contact', data);
 
+// Section Styles (Public)
+export const fetchServicesStyles = () => api.get('/styles/services');
+export const fetchTestimonialsStyles = () => api.get('/styles/testimonials');
+export const fetchBlogStyles = () => api.get('/styles/blog');
+export const fetchContactStyles = () => api.get('/styles/contact');
+
 // Admin API calls (with Basic Auth)
 const getAdminConfig = (username, password) => ({
   auth: { username, password }
