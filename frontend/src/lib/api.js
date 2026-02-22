@@ -1,0 +1,92 @@
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+export const API_BASE = `${BACKEND_URL}/api`;
+
+const api = axios.create({
+  baseURL: API_BASE,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Public API calls
+export const fetchSettings = () => api.get('/settings');
+export const fetchHero = () => api.get('/hero');
+export const fetchAbout = () => api.get('/about');
+export const fetchServices = () => api.get('/services');
+export const fetchTestimonials = () => api.get('/testimonials');
+export const fetchBlogPosts = () => api.get('/blog');
+export const fetchBlogPost = (slug) => api.get(`/blog/${slug}`);
+export const submitContact = (data) => api.post('/contact', data);
+
+// Admin API calls (with Basic Auth)
+const getAdminConfig = (username, password) => ({
+  auth: { username, password }
+});
+
+export const adminAuthCheck = (username, password) => 
+  api.get('/admin/auth-check', getAdminConfig(username, password));
+
+export const adminGetAnalytics = (username, password) => 
+  api.get('/admin/analytics', getAdminConfig(username, password));
+
+export const adminUpdateSettings = (data, username, password) => 
+  api.put('/admin/settings', data, getAdminConfig(username, password));
+
+export const adminUpdateHero = (data, username, password) => 
+  api.put('/admin/hero', data, getAdminConfig(username, password));
+
+export const adminUpdateAbout = (data, username, password) => 
+  api.put('/admin/about', data, getAdminConfig(username, password));
+
+// Services Admin
+export const adminGetServices = (username, password) => 
+  api.get('/admin/services', getAdminConfig(username, password));
+
+export const adminCreateService = (data, username, password) => 
+  api.post('/admin/services', data, getAdminConfig(username, password));
+
+export const adminUpdateService = (id, data, username, password) => 
+  api.put(`/admin/services/${id}`, data, getAdminConfig(username, password));
+
+export const adminDeleteService = (id, username, password) => 
+  api.delete(`/admin/services/${id}`, getAdminConfig(username, password));
+
+// Testimonials Admin
+export const adminGetTestimonials = (username, password) => 
+  api.get('/admin/testimonials', getAdminConfig(username, password));
+
+export const adminCreateTestimonial = (data, username, password) => 
+  api.post('/admin/testimonials', data, getAdminConfig(username, password));
+
+export const adminUpdateTestimonial = (id, data, username, password) => 
+  api.put(`/admin/testimonials/${id}`, data, getAdminConfig(username, password));
+
+export const adminDeleteTestimonial = (id, username, password) => 
+  api.delete(`/admin/testimonials/${id}`, getAdminConfig(username, password));
+
+// Blog Admin
+export const adminGetBlogPosts = (username, password) => 
+  api.get('/admin/blog', getAdminConfig(username, password));
+
+export const adminCreateBlogPost = (data, username, password) => 
+  api.post('/admin/blog', data, getAdminConfig(username, password));
+
+export const adminUpdateBlogPost = (id, data, username, password) => 
+  api.put(`/admin/blog/${id}`, data, getAdminConfig(username, password));
+
+export const adminDeleteBlogPost = (id, username, password) => 
+  api.delete(`/admin/blog/${id}`, getAdminConfig(username, password));
+
+// Contacts Admin
+export const adminGetContacts = (username, password) => 
+  api.get('/admin/contacts', getAdminConfig(username, password));
+
+export const adminUpdateContactStatus = (id, status, notes, username, password) => 
+  api.put(`/admin/contacts/${id}/status?status=${status}&notes=${encodeURIComponent(notes)}`, {}, getAdminConfig(username, password));
+
+export const adminDeleteContact = (id, username, password) => 
+  api.delete(`/admin/contacts/${id}`, getAdminConfig(username, password));
+
+export default api;
