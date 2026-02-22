@@ -5,7 +5,13 @@ import { ArrowRight, Calendar, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
-const BlogCard = ({ post, index, isInView, featured = false }) => {
+const BlogCard = ({ post, index, isInView, featured = false, styles }) => {
+  const cardBg = styles?.card_bg_color || 'rgba(255,255,255,0.08)';
+  const cardBorder = styles?.card_border_color || 'rgba(255,255,255,0.15)';
+  const textColor = styles?.text_color || '#FFFFFF';
+  const accentColor = styles?.accent_color || '#6A4C93';
+  const categoryBg = styles?.category_bg_color || 'rgba(106,76,147,0.8)';
+
   const formattedDate = new Date(post.created_at).toLocaleDateString('es-ES', {
     year: 'numeric',
     month: 'long',
@@ -18,32 +24,36 @@ const BlogCard = ({ post, index, isInView, featured = false }) => {
         initial={{ opacity: 0, y: 30 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.6, delay: index * 0.1 }}
-        className="glass rounded-2xl overflow-hidden card-hover group lg:col-span-2 lg:row-span-2"
+        className="rounded-2xl overflow-hidden card-hover group lg:col-span-2 lg:row-span-2 backdrop-blur-xl"
+        style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}` }}
         data-testid={`blog-card-featured`}
       >
         <div className="grid lg:grid-cols-2 h-full">
-          {/* Image */}
           <div className="relative h-64 lg:h-full overflow-hidden">
             <img
               src={post.cover_image}
               alt={post.title}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
           </div>
           
-          {/* Content */}
           <div className="p-8 flex flex-col justify-center">
-            <Badge className="w-fit mb-4 bg-brand-transmuter-violet/20 text-brand-transmuter-violet border-0">
+            <Badge 
+              className="w-fit mb-4 border-0"
+              style={{ backgroundColor: `${accentColor}33`, color: accentColor }}
+            >
               {post.category}
             </Badge>
-            <h3 className="font-heading text-2xl lg:text-3xl font-bold text-white mb-4 group-hover:text-brand-energy-orange transition-colors">
+            <h3 
+              className="text-2xl lg:text-3xl font-bold mb-4 transition-colors group-hover:text-[#FF8C42]"
+              style={{ color: textColor }}
+            >
               {post.title}
             </h3>
-            <p className="text-gray-400 mb-6 line-clamp-3">
+            <p className="mb-6 line-clamp-3" style={{ color: `${textColor}99` }}>
               {post.excerpt}
             </p>
-            <div className="flex items-center gap-4 text-sm text-gray-500 mb-6">
+            <div className="flex items-center gap-4 text-sm mb-6" style={{ color: `${textColor}66` }}>
               <span className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
                 {formattedDate}
@@ -56,7 +66,8 @@ const BlogCard = ({ post, index, isInView, featured = false }) => {
             <Button 
               asChild
               variant="ghost" 
-              className="text-brand-transmuter-violet hover:text-white p-0 h-auto font-medium group/btn w-fit"
+              className="p-0 h-auto font-medium group/btn w-fit hover:bg-transparent"
+              style={{ color: accentColor }}
             >
               <a href={`/blog/${post.slug}`}>
                 Leer artículo
@@ -74,31 +85,35 @@ const BlogCard = ({ post, index, isInView, featured = false }) => {
       initial={{ opacity: 0, y: 30 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, delay: index * 0.1 }}
-      className="glass rounded-2xl overflow-hidden card-hover group"
+      className="rounded-2xl overflow-hidden card-hover group backdrop-blur-xl"
+      style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}` }}
       data-testid={`blog-card-${index}`}
     >
-      {/* Image */}
       <div className="relative h-48 overflow-hidden">
         <img
           src={post.cover_image}
           alt={post.title}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-        <Badge className="absolute top-4 left-4 bg-brand-transmuter-violet/80 text-white border-0">
+        <Badge 
+          className="absolute top-4 left-4 border-0"
+          style={{ backgroundColor: categoryBg, color: '#FFFFFF' }}
+        >
           {post.category}
         </Badge>
       </div>
       
-      {/* Content */}
       <div className="p-6">
-        <h3 className="font-heading text-lg font-bold text-white mb-3 group-hover:text-brand-energy-orange transition-colors line-clamp-2">
+        <h3 
+          className="text-lg font-bold mb-3 transition-colors line-clamp-2 group-hover:text-[#FF8C42]"
+          style={{ color: textColor }}
+        >
           {post.title}
         </h3>
-        <p className="text-gray-400 text-sm mb-4 line-clamp-2">
+        <p className="text-sm mb-4 line-clamp-2" style={{ color: `${textColor}99` }}>
           {post.excerpt}
         </p>
-        <div className="flex items-center justify-between text-xs text-gray-500">
+        <div className="flex items-center justify-between text-xs" style={{ color: `${textColor}66` }}>
           <span className="flex items-center gap-1">
             <Calendar className="w-3 h-3" />
             {formattedDate}
@@ -106,7 +121,8 @@ const BlogCard = ({ post, index, isInView, featured = false }) => {
           <Button 
             asChild
             variant="ghost" 
-            className="text-brand-transmuter-violet hover:text-white p-0 h-auto text-xs font-medium group/btn"
+            className="p-0 h-auto text-xs font-medium group/btn hover:bg-transparent"
+            style={{ color: accentColor }}
           >
             <a href={`/blog/${post.slug}`}>
               Leer más
@@ -119,50 +135,25 @@ const BlogCard = ({ post, index, isInView, featured = false }) => {
   );
 };
 
-const BlogSection = ({ posts }) => {
+const BlogSection = ({ posts, styles }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
-  const defaultPosts = [
-    {
-      id: '1',
-      title: 'La Transformación del Liderazgo en la Era Digital',
-      slug: 'transformacion-liderazgo-era-digital',
-      excerpt: 'Descubre cómo los líderes modernos están adaptando sus habilidades para navegar en un mundo empresarial cada vez más ágil y tecnológico.',
-      cover_image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80',
-      category: 'Liderazgo',
-      views: 234,
-      created_at: '2024-01-15'
-    },
-    {
-      id: '2',
-      title: 'Neurocoaching: La Ciencia detrás del Cambio',
-      slug: 'neurocoaching-ciencia-cambio',
-      excerpt: 'Explora cómo las neurociencias están revolucionando las metodologías de coaching y desarrollo personal.',
-      cover_image: 'https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=800&q=80',
-      category: 'Neurocoaching',
-      views: 189,
-      created_at: '2024-01-10'
-    },
-    {
-      id: '3',
-      title: 'Metodologías Ágiles para el Éxito Empresarial',
-      slug: 'metodologias-agiles-exito-empresarial',
-      excerpt: 'Aprende a implementar frameworks ágiles que transformarán la manera en que tu empresa opera y crece.',
-      cover_image: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80',
-      category: 'Agile',
-      views: 156,
-      created_at: '2024-01-05'
-    }
-  ];
+  // Estilos dinámicos
+  const bgColor = styles?.bg_color || '#0F1419';
+  const textColor = styles?.text_color || '#FFFFFF';
+  const accentColor = styles?.accent_color || '#6A4C93';
+  const fontTitle = styles?.font_title || 'Playfair Display';
+  const fontBody = styles?.font_body || 'Manrope';
 
-  const postList = posts?.length > 0 ? posts : defaultPosts;
+  const postList = posts || [];
 
   return (
     <section 
       id="blog" 
       ref={ref}
       className="relative py-24 lg:py-32"
+      style={{ backgroundColor: bgColor }}
       data-testid="blog-section"
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
@@ -174,23 +165,31 @@ const BlogSection = ({ posts }) => {
           className="flex flex-col lg:flex-row lg:items-end lg:justify-between mb-16"
         >
           <div>
-            <span className="text-xs font-mono tracking-widest text-brand-transmuter-violet uppercase mb-4 block">
-              — Blog & Recursos
+            <span 
+              className="text-xs tracking-widest uppercase mb-4 block"
+              style={{ fontFamily: fontBody, color: accentColor }}
+            >
+              — {styles?.section_subtitle || 'Blog & Recursos'}
             </span>
             <h2 
-              className="font-heading text-4xl lg:text-5xl font-bold text-white mb-4"
+              className="text-4xl lg:text-5xl font-bold mb-4"
+              style={{ fontFamily: fontTitle, color: textColor }}
               data-testid="blog-title"
             >
-              Artículos & Insights
+              {styles?.section_title || 'Artículos & Insights'}
             </h2>
-            <p className="text-gray-400 max-w-xl text-lg">
-              Reflexiones sobre liderazgo, transformación y evolución empresarial.
+            <p 
+              className="max-w-xl text-lg"
+              style={{ fontFamily: fontBody, color: `${textColor}99` }}
+            >
+              {styles?.section_description || 'Reflexiones sobre liderazgo, transformación y evolución empresarial.'}
             </p>
           </div>
           <Button 
             asChild
             variant="outline"
-            className="mt-6 lg:mt-0 border-white/20 text-white hover:bg-white/10 rounded-full"
+            className="mt-6 lg:mt-0 rounded-full"
+            style={{ borderColor: `${textColor}33`, color: textColor }}
             data-testid="blog-view-all"
           >
             <a href="/blog">
@@ -201,25 +200,33 @@ const BlogSection = ({ posts }) => {
         </motion.div>
 
         {/* Blog Grid */}
-        <div className="grid lg:grid-cols-3 gap-8">
-          {postList.slice(0, 1).map((post, index) => (
-            <BlogCard 
-              key={post.id} 
-              post={post} 
-              index={index}
-              isInView={isInView}
-              featured={true}
-            />
-          ))}
-          {postList.slice(1, 3).map((post, index) => (
-            <BlogCard 
-              key={post.id} 
-              post={post} 
-              index={index + 1}
-              isInView={isInView}
-            />
-          ))}
-        </div>
+        {postList.length > 0 ? (
+          <div className="grid lg:grid-cols-3 gap-8">
+            {postList.slice(0, 1).map((post, index) => (
+              <BlogCard 
+                key={post.id} 
+                post={post} 
+                index={index}
+                isInView={isInView}
+                featured={true}
+                styles={styles}
+              />
+            ))}
+            {postList.slice(1, 3).map((post, index) => (
+              <BlogCard 
+                key={post.id} 
+                post={post} 
+                index={index + 1}
+                isInView={isInView}
+                styles={styles}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <p style={{ color: `${textColor}66` }}>No hay artículos publicados aún.</p>
+          </div>
+        )}
       </div>
     </section>
   );
