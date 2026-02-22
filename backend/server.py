@@ -1,15 +1,16 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import secrets
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional, Dict, Any
 import uuid
 from datetime import datetime, timezone
-
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,52 +20,576 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Create the main app
+app = FastAPI(title="Noel Rivera - Agile Business Coach API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Security
+security = HTTPBasic()
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Admin credentials (in production, store hashed in DB)
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "noelrivera922")
+
+def verify_admin(credentials: HTTPBasicCredentials = Depends(security)):
+    correct_username = secrets.compare_digest(credentials.username, ADMIN_USERNAME)
+    correct_password = secrets.compare_digest(credentials.password, ADMIN_PASSWORD)
+    if not (correct_username and correct_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales incorrectas",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return credentials.username
+
+# ==================== MODELS ====================
+
+class SiteSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default="main")
+    site_name: str = "NOEL RIVERA"
+    tagline: str = "Agile Business Coach"
+    logo_url: Optional[str] = None
+    primary_color: str = "#1A2B48"
+    secondary_color: str = "#6A4C93"
+    accent_color: str = "#FF8C42"
+    font_heading: str = "Playfair Display"
+    font_body: str = "Manrope"
+    social_linkedin: str = "https://linkedin.com/in/noelrivera922"
+    social_instagram: str = "https://instagram.com/noelrivera922"
+    social_facebook: str = "https://facebook.com/noelrivera922"
+    social_youtube: str = "https://youtube.com/@noelrivera922"
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class HeroSection(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default="hero")
+    badge_text: str = "18+ Años de Maestría Corporativa"
+    headline: str = "NOEL RIVERA"
+    subheadline: str = "Agile Business Coach"
+    description: str = "Transformo el caos operativo en Evolución Sostenida. 18 años decodificando el éxito corporativo a través de Agilidad, Neurocoaching y Tecnología."
+    cta_primary_text: str = "Iniciar Transformación"
+    cta_primary_link: str = "#contacto"
+    cta_secondary_text: str = "Conocer mi Historia"
+    cta_secondary_link: str = "#sobre-mi"
+    hero_image_url: str = "https://images.pexels.com/photos/32145232/pexels-photo-32145232.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+    keywords: List[str] = ["PNL", "AGILE", "BI", "NEUROCOACHING™"]
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AboutSection(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default="about")
+    section_title: str = "Mi Historia"
+    subtitle: str = "Del Ejecutivo Corporativo al Mentor Transformador"
+    content: str = """Durante casi dos décadas, me oculté tras una armadura técnica. Construí procesos, diseñé estructuras y busqué la perfección. Pero a mis 54 años, bajo la frecuencia del 9 (el Sabio) y la vibración maestra del 22 (el Constructor), he decidido soltar el apodo para reclamar mi nombre.
+
+Hoy no me presento ante ti como un cargo o un título. Soy Noel Rivera, y mi firma es 922. Represento la unión sagrada entre la sabiduría que da el servicio y la determinación inquebrantable de materializar realidades.
+
+Mi existencia no se trata de lo que digo, sino de lo que mis acciones logran en ti. No quiero enseñarte teorías; quiero ser el canal para que tu propia música comience a sonar con una potencia imparable."""
+    image_url: str = "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80"
+    stats: List[Dict[str, str]] = [
+        {"value": "18+", "label": "Años de Experiencia"},
+        {"value": "PNL", "label": "Certificado"},
+        {"value": "INVERSER", "label": "Mentor Partner"}
+    ]
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Service(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    title: str
+    subtitle: str
+    description: str
+    icon: str = "Sparkles"
+    color: str = "#6A4C93"
+    features: List[str] = []
+    cta_text: str = "Saber más"
+    cta_link: str = "#contacto"
+    order: int = 0
+    is_active: bool = True
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class ServiceCreate(BaseModel):
+    title: str
+    subtitle: str
+    description: str
+    icon: str = "Sparkles"
+    color: str = "#6A4C93"
+    features: List[str] = []
+    cta_text: str = "Saber más"
+    cta_link: str = "#contacto"
+    order: int = 0
+    is_active: bool = True
 
-# Add your routes to the router instead of directly to app
+class Testimonial(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    role: str
+    company: str = ""
+    content: str
+    avatar_url: Optional[str] = None
+    rating: int = 5
+    is_active: bool = True
+    order: int = 0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TestimonialCreate(BaseModel):
+    name: str
+    role: str
+    company: str = ""
+    content: str
+    avatar_url: Optional[str] = None
+    rating: int = 5
+    is_active: bool = True
+    order: int = 0
+
+class BlogPost(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    slug: str
+    excerpt: str
+    content: str
+    cover_image: str
+    category: str = "General"
+    tags: List[str] = []
+    author: str = "Noel Rivera"
+    is_published: bool = False
+    views: int = 0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BlogPostCreate(BaseModel):
+    title: str
+    slug: str
+    excerpt: str
+    content: str
+    cover_image: str
+    category: str = "General"
+    tags: List[str] = []
+    author: str = "Noel Rivera"
+    is_published: bool = False
+
+class Contact(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    email: EmailStr
+    phone: str = ""
+    company: str = ""
+    message: str
+    service_interest: str = ""
+    status: str = "new"  # new, contacted, converted, archived
+    notes: str = ""
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ContactCreate(BaseModel):
+    name: str
+    email: EmailStr
+    phone: str = ""
+    company: str = ""
+    message: str
+    service_interest: str = ""
+
+class Analytics(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    total_contacts: int = 0
+    new_contacts: int = 0
+    contacted: int = 0
+    converted: int = 0
+    total_blog_views: int = 0
+    total_services: int = 0
+    total_testimonials: int = 0
+
+# ==================== HELPER FUNCTIONS ====================
+
+def serialize_datetime(obj: dict) -> dict:
+    """Convert datetime objects to ISO strings for MongoDB storage"""
+    for key, value in obj.items():
+        if isinstance(value, datetime):
+            obj[key] = value.isoformat()
+    return obj
+
+def deserialize_datetime(obj: dict, fields: List[str]) -> dict:
+    """Convert ISO strings back to datetime objects"""
+    for field in fields:
+        if field in obj and isinstance(obj[field], str):
+            try:
+                obj[field] = datetime.fromisoformat(obj[field])
+            except:
+                pass
+    return obj
+
+# ==================== PUBLIC ROUTES ====================
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Noel Rivera API - Agile Business Coach"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+# Site Settings (Public - Read Only)
+@api_router.get("/settings", response_model=SiteSettings)
+async def get_settings():
+    settings = await db.site_settings.find_one({"id": "main"}, {"_id": 0})
+    if not settings:
+        default_settings = SiteSettings()
+        doc = serialize_datetime(default_settings.model_dump())
+        await db.site_settings.insert_one(doc)
+        return default_settings
+    return deserialize_datetime(settings, ["updated_at"])
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+# Hero Section (Public - Read Only)
+@api_router.get("/hero", response_model=HeroSection)
+async def get_hero():
+    hero = await db.hero_section.find_one({"id": "hero"}, {"_id": 0})
+    if not hero:
+        default_hero = HeroSection()
+        doc = serialize_datetime(default_hero.model_dump())
+        await db.hero_section.insert_one(doc)
+        return default_hero
+    return deserialize_datetime(hero, ["updated_at"])
+
+# About Section (Public - Read Only)
+@api_router.get("/about", response_model=AboutSection)
+async def get_about():
+    about = await db.about_section.find_one({"id": "about"}, {"_id": 0})
+    if not about:
+        default_about = AboutSection()
+        doc = serialize_datetime(default_about.model_dump())
+        await db.about_section.insert_one(doc)
+        return default_about
+    return deserialize_datetime(about, ["updated_at"])
+
+# Services (Public - Read Only)
+@api_router.get("/services", response_model=List[Service])
+async def get_services():
+    services = await db.services.find({"is_active": True}, {"_id": 0}).sort("order", 1).to_list(100)
+    if not services:
+        # Create default services
+        default_services = [
+            Service(
+                id="cert-neurocoaching",
+                title="Certificación Neurocoaching",
+                subtitle="Mentor Program",
+                description="Te acompañamos en un viaje de crecimiento profundo. Nuestra certificación te guía paso a paso para que desarrolles tu máximo potencial, transformes tu vida y eleves tu impacto en los demás.",
+                icon="Brain",
+                color="#6A4C93",
+                features=["Desarrollo de potencial", "Transformación personal", "Impacto en otros", "Ingresos recurrentes"],
+                order=0
+            ),
+            Service(
+                id="mentor-partner",
+                title="Mentor & Partner Program",
+                subtitle="Para Coaches",
+                description="¿Ya eres Coach? Transforma tu experiencia en ingresos recurrentes y expande tu alcance como mentor dentro de un ecosistema innovador con todas las herramientas y soporte.",
+                icon="Handshake",
+                color="#1A2B48",
+                features=["Plataforma completa", "Infraestructura tech", "Soporte continuo", "Escalabilidad"],
+                order=1
+            ),
+            Service(
+                id="iprofesional",
+                title="iProfesional",
+                subtitle="Directorio SBS",
+                description="Tu espacio, tu marca, tu impacto. El Directorio Profesional SBS no es solo un listado, es un ecosistema donde te conectas, te posicionas y potencias tu marca.",
+                icon="Briefcase",
+                color="#FF8C42",
+                features=["Posicionamiento", "Networking global", "Herramientas ágiles", "Visibilidad"],
+                order=2
+            ),
+            Service(
+                id="inverser-experience",
+                title="InverSer Experience",
+                subtitle="Tu Ecosistema Digital",
+                description="Lleva tu práctica de Coaching o Mentoring al siguiente nivel con tu propio ecosistema digital. Te brindamos consultoría, tecnología y licencias para crear tu plataforma.",
+                icon="Sparkles",
+                color="#43AA8B",
+                features=["Consultoría experta", "Tecnología propia", "Tu marca", "Metodología probada"],
+                order=3
+            )
+        ]
+        for service in default_services:
+            doc = serialize_datetime(service.model_dump())
+            await db.services.insert_one(doc)
+        return default_services
+    return [deserialize_datetime(s, ["updated_at"]) for s in services]
+
+# Testimonials (Public - Read Only)
+@api_router.get("/testimonials", response_model=List[Testimonial])
+async def get_testimonials():
+    testimonials = await db.testimonials.find({"is_active": True}, {"_id": 0}).sort("order", 1).to_list(100)
+    if not testimonials:
+        # Create default testimonials
+        default_testimonials = [
+            Testimonial(
+                id="test-1",
+                name="María González",
+                role="CEO",
+                company="TechStart Solutions",
+                content="El acompañamiento de Noel transformó completamente mi visión del liderazgo. Su metodología de Neurocoaching me permitió desbloquear patrones que limitaban mi crecimiento empresarial.",
+                rating=5,
+                order=0
+            ),
+            Testimonial(
+                id="test-2",
+                name="Carlos Mendoza",
+                role="Director de Operaciones",
+                company="Innovate Corp",
+                content="La combinación de experiencia corporativa y herramientas de coaching que ofrece Noel es única. Logré implementar metodologías ágiles que triplicaron la productividad de mi equipo.",
+                rating=5,
+                order=1
+            ),
+            Testimonial(
+                id="test-3",
+                name="Ana Martínez",
+                role="Coach Certificada",
+                company="Mentor Academy",
+                content="Gracias al programa de certificación, pude convertir mi pasión por ayudar a otros en un negocio rentable. El ecosistema de Inverser me dio todas las herramientas que necesitaba.",
+                rating=5,
+                order=2
+            )
+        ]
+        for testimonial in default_testimonials:
+            doc = serialize_datetime(testimonial.model_dump())
+            await db.testimonials.insert_one(doc)
+        return default_testimonials
+    return [deserialize_datetime(t, ["created_at"]) for t in testimonials]
+
+# Blog Posts (Public - Read Only, only published)
+@api_router.get("/blog", response_model=List[BlogPost])
+async def get_blog_posts():
+    posts = await db.blog_posts.find({"is_published": True}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    if not posts:
+        # Create default blog posts
+        default_posts = [
+            BlogPost(
+                id="post-1",
+                title="La Transformación del Liderazgo en la Era Digital",
+                slug="transformacion-liderazgo-era-digital",
+                excerpt="Descubre cómo los líderes modernos están adaptando sus habilidades para navegar en un mundo empresarial cada vez más ágil y tecnológico.",
+                content="El liderazgo ya no es lo que era hace una década. En la era digital, los líderes deben combinar inteligencia emocional con pensamiento ágil...",
+                cover_image="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80",
+                category="Liderazgo",
+                tags=["liderazgo", "digital", "transformación"],
+                is_published=True
+            ),
+            BlogPost(
+                id="post-2",
+                title="Neurocoaching: La Ciencia detrás del Cambio",
+                slug="neurocoaching-ciencia-cambio",
+                excerpt="Explora cómo las neurociencias están revolucionando las metodologías de coaching y desarrollo personal.",
+                content="El Neurocoaching combina los últimos avances en neurociencias con técnicas probadas de coaching para crear transformaciones duraderas...",
+                cover_image="https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=800&q=80",
+                category="Neurocoaching",
+                tags=["neurocoaching", "neurociencia", "desarrollo personal"],
+                is_published=True
+            ),
+            BlogPost(
+                id="post-3",
+                title="Metodologías Ágiles para el Éxito Empresarial",
+                slug="metodologias-agiles-exito-empresarial",
+                excerpt="Aprende a implementar frameworks ágiles que transformarán la manera en que tu empresa opera y crece.",
+                content="Las metodologías ágiles han dejado de ser exclusivas del desarrollo de software. Hoy, empresas de todos los sectores las adoptan...",
+                cover_image="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80",
+                category="Agile",
+                tags=["agile", "scrum", "productividad"],
+                is_published=True
+            )
+        ]
+        for post in default_posts:
+            doc = serialize_datetime(post.model_dump())
+            await db.blog_posts.insert_one(doc)
+        return default_posts
+    return [deserialize_datetime(p, ["created_at", "updated_at"]) for p in posts]
+
+@api_router.get("/blog/{slug}", response_model=BlogPost)
+async def get_blog_post(slug: str):
+    post = await db.blog_posts.find_one({"slug": slug, "is_published": True}, {"_id": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail="Artículo no encontrado")
+    # Increment views
+    await db.blog_posts.update_one({"slug": slug}, {"$inc": {"views": 1}})
+    return deserialize_datetime(post, ["created_at", "updated_at"])
+
+# Contact Form (Public - Create Only)
+@api_router.post("/contact", response_model=Contact)
+async def create_contact(contact: ContactCreate):
+    contact_obj = Contact(**contact.model_dump())
+    doc = serialize_datetime(contact_obj.model_dump())
+    await db.contacts.insert_one(doc)
+    return contact_obj
+
+# ==================== ADMIN ROUTES ====================
+
+# Admin: Update Site Settings
+@api_router.put("/admin/settings", response_model=SiteSettings)
+async def update_settings(settings: SiteSettings, username: str = Depends(verify_admin)):
+    settings.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(settings.model_dump())
+    await db.site_settings.update_one({"id": "main"}, {"$set": doc}, upsert=True)
+    return settings
+
+# Admin: Update Hero Section
+@api_router.put("/admin/hero", response_model=HeroSection)
+async def update_hero(hero: HeroSection, username: str = Depends(verify_admin)):
+    hero.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(hero.model_dump())
+    await db.hero_section.update_one({"id": "hero"}, {"$set": doc}, upsert=True)
+    return hero
+
+# Admin: Update About Section
+@api_router.put("/admin/about", response_model=AboutSection)
+async def update_about(about: AboutSection, username: str = Depends(verify_admin)):
+    about.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(about.model_dump())
+    await db.about_section.update_one({"id": "about"}, {"$set": doc}, upsert=True)
+    return about
+
+# Admin: Services CRUD
+@api_router.get("/admin/services", response_model=List[Service])
+async def admin_get_services(username: str = Depends(verify_admin)):
+    services = await db.services.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    return [deserialize_datetime(s, ["updated_at"]) for s in services]
+
+@api_router.post("/admin/services", response_model=Service)
+async def admin_create_service(service: ServiceCreate, username: str = Depends(verify_admin)):
+    service_obj = Service(**service.model_dump())
+    doc = serialize_datetime(service_obj.model_dump())
+    await db.services.insert_one(doc)
+    return service_obj
+
+@api_router.put("/admin/services/{service_id}", response_model=Service)
+async def admin_update_service(service_id: str, service: ServiceCreate, username: str = Depends(verify_admin)):
+    service_obj = Service(id=service_id, **service.model_dump())
+    service_obj.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(service_obj.model_dump())
+    result = await db.services.update_one({"id": service_id}, {"$set": doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Servicio no encontrado")
+    return service_obj
+
+@api_router.delete("/admin/services/{service_id}")
+async def admin_delete_service(service_id: str, username: str = Depends(verify_admin)):
+    result = await db.services.delete_one({"id": service_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Servicio no encontrado")
+    return {"message": "Servicio eliminado"}
+
+# Admin: Testimonials CRUD
+@api_router.get("/admin/testimonials", response_model=List[Testimonial])
+async def admin_get_testimonials(username: str = Depends(verify_admin)):
+    testimonials = await db.testimonials.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    return [deserialize_datetime(t, ["created_at"]) for t in testimonials]
+
+@api_router.post("/admin/testimonials", response_model=Testimonial)
+async def admin_create_testimonial(testimonial: TestimonialCreate, username: str = Depends(verify_admin)):
+    testimonial_obj = Testimonial(**testimonial.model_dump())
+    doc = serialize_datetime(testimonial_obj.model_dump())
+    await db.testimonials.insert_one(doc)
+    return testimonial_obj
+
+@api_router.put("/admin/testimonials/{testimonial_id}", response_model=Testimonial)
+async def admin_update_testimonial(testimonial_id: str, testimonial: TestimonialCreate, username: str = Depends(verify_admin)):
+    testimonial_obj = Testimonial(id=testimonial_id, **testimonial.model_dump())
+    doc = serialize_datetime(testimonial_obj.model_dump())
+    result = await db.testimonials.update_one({"id": testimonial_id}, {"$set": doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Testimonio no encontrado")
+    return testimonial_obj
+
+@api_router.delete("/admin/testimonials/{testimonial_id}")
+async def admin_delete_testimonial(testimonial_id: str, username: str = Depends(verify_admin)):
+    result = await db.testimonials.delete_one({"id": testimonial_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Testimonio no encontrado")
+    return {"message": "Testimonio eliminado"}
+
+# Admin: Blog Posts CRUD
+@api_router.get("/admin/blog", response_model=List[BlogPost])
+async def admin_get_blog_posts(username: str = Depends(verify_admin)):
+    posts = await db.blog_posts.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return [deserialize_datetime(p, ["created_at", "updated_at"]) for p in posts]
+
+@api_router.post("/admin/blog", response_model=BlogPost)
+async def admin_create_blog_post(post: BlogPostCreate, username: str = Depends(verify_admin)):
+    post_obj = BlogPost(**post.model_dump())
+    doc = serialize_datetime(post_obj.model_dump())
+    await db.blog_posts.insert_one(doc)
+    return post_obj
+
+@api_router.put("/admin/blog/{post_id}", response_model=BlogPost)
+async def admin_update_blog_post(post_id: str, post: BlogPostCreate, username: str = Depends(verify_admin)):
+    post_obj = BlogPost(id=post_id, **post.model_dump())
+    post_obj.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(post_obj.model_dump())
+    result = await db.blog_posts.update_one({"id": post_id}, {"$set": doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Artículo no encontrado")
+    return post_obj
+
+@api_router.delete("/admin/blog/{post_id}")
+async def admin_delete_blog_post(post_id: str, username: str = Depends(verify_admin)):
+    result = await db.blog_posts.delete_one({"id": post_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Artículo no encontrado")
+    return {"message": "Artículo eliminado"}
+
+# Admin: Contacts Management
+@api_router.get("/admin/contacts", response_model=List[Contact])
+async def admin_get_contacts(username: str = Depends(verify_admin)):
+    contacts = await db.contacts.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return [deserialize_datetime(c, ["created_at"]) for c in contacts]
+
+@api_router.put("/admin/contacts/{contact_id}/status")
+async def admin_update_contact_status(contact_id: str, status: str, notes: str = "", username: str = Depends(verify_admin)):
+    if status not in ["new", "contacted", "converted", "archived"]:
+        raise HTTPException(status_code=400, detail="Estado inválido")
+    result = await db.contacts.update_one(
+        {"id": contact_id}, 
+        {"$set": {"status": status, "notes": notes}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Contacto no encontrado")
+    return {"message": "Estado actualizado"}
+
+@api_router.delete("/admin/contacts/{contact_id}")
+async def admin_delete_contact(contact_id: str, username: str = Depends(verify_admin)):
+    result = await db.contacts.delete_one({"id": contact_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Contacto no encontrado")
+    return {"message": "Contacto eliminado"}
+
+# Admin: Analytics Dashboard
+@api_router.get("/admin/analytics", response_model=Analytics)
+async def admin_get_analytics(username: str = Depends(verify_admin)):
+    total_contacts = await db.contacts.count_documents({})
+    new_contacts = await db.contacts.count_documents({"status": "new"})
+    contacted = await db.contacts.count_documents({"status": "contacted"})
+    converted = await db.contacts.count_documents({"status": "converted"})
+    total_services = await db.services.count_documents({"is_active": True})
+    total_testimonials = await db.testimonials.count_documents({"is_active": True})
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # Sum all blog views
+    pipeline = [{"$group": {"_id": None, "total": {"$sum": "$views"}}}]
+    blog_views_result = await db.blog_posts.aggregate(pipeline).to_list(1)
+    total_blog_views = blog_views_result[0]["total"] if blog_views_result else 0
     
-    return status_checks
+    return Analytics(
+        total_contacts=total_contacts,
+        new_contacts=new_contacts,
+        contacted=contacted,
+        converted=converted,
+        total_blog_views=total_blog_views,
+        total_services=total_services,
+        total_testimonials=total_testimonials
+    )
+
+# Admin: Auth Check
+@api_router.get("/admin/auth-check")
+async def admin_auth_check(username: str = Depends(verify_admin)):
+    return {"authenticated": True, "username": username}
 
 # Include the router in the main app
 app.include_router(api_router)
