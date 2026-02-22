@@ -584,6 +584,35 @@ async def update_about(about: AboutSection, username: str = Depends(verify_admin
     await db.about_section.update_one({"id": "about"}, {"$set": doc}, upsert=True)
     return about
 
+# Admin: Section Styles
+@api_router.put("/admin/styles/services", response_model=ServicesStyles)
+async def update_services_styles(styles: ServicesStyles, username: str = Depends(verify_admin)):
+    styles.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(styles.model_dump())
+    await db.services_styles.update_one({"id": "services_styles"}, {"$set": doc}, upsert=True)
+    return styles
+
+@api_router.put("/admin/styles/testimonials", response_model=TestimonialsStyles)
+async def update_testimonials_styles(styles: TestimonialsStyles, username: str = Depends(verify_admin)):
+    styles.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(styles.model_dump())
+    await db.testimonials_styles.update_one({"id": "testimonials_styles"}, {"$set": doc}, upsert=True)
+    return styles
+
+@api_router.put("/admin/styles/blog", response_model=BlogStyles)
+async def update_blog_styles(styles: BlogStyles, username: str = Depends(verify_admin)):
+    styles.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(styles.model_dump())
+    await db.blog_styles.update_one({"id": "blog_styles"}, {"$set": doc}, upsert=True)
+    return styles
+
+@api_router.put("/admin/styles/contact", response_model=ContactStyles)
+async def update_contact_styles(styles: ContactStyles, username: str = Depends(verify_admin)):
+    styles.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(styles.model_dump())
+    await db.contact_styles.update_one({"id": "contact_styles"}, {"$set": doc}, upsert=True)
+    return styles
+
 # Admin: Services CRUD
 @api_router.get("/admin/services", response_model=List[Service])
 async def admin_get_services(username: str = Depends(verify_admin)):
