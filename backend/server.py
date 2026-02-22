@@ -782,6 +782,119 @@ async def admin_get_analytics(username: str = Depends(verify_admin)):
 async def admin_auth_check(username: str = Depends(verify_admin)):
     return {"authenticated": True, "username": username}
 
+# ==================== HTML WIDGETS ====================
+
+# Public: Get active widgets by location
+@api_router.get("/widgets")
+async def get_widgets(location: Optional[str] = None):
+    query = {"is_active": True}
+    if location:
+        query["location"] = location
+    widgets = await db.html_widgets.find(query, {"_id": 0}).sort("order", 1).to_list(100)
+    return [deserialize_datetime(w, ["created_at", "updated_at"]) for w in widgets]
+
+# Admin: Widget CRUD
+@api_router.get("/admin/widgets", response_model=List[HtmlWidget])
+async def admin_get_widgets(username: str = Depends(verify_admin)):
+    widgets = await db.html_widgets.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    return [deserialize_datetime(w, ["created_at", "updated_at"]) for w in widgets]
+
+@api_router.post("/admin/widgets", response_model=HtmlWidget)
+async def admin_create_widget(widget: HtmlWidgetCreate, username: str = Depends(verify_admin)):
+    widget_obj = HtmlWidget(**widget.model_dump())
+    doc = serialize_datetime(widget_obj.model_dump())
+    await db.html_widgets.insert_one(doc)
+    return widget_obj
+
+@api_router.put("/admin/widgets/{widget_id}", response_model=HtmlWidget)
+async def admin_update_widget(widget_id: str, widget: HtmlWidgetCreate, username: str = Depends(verify_admin)):
+    widget_obj = HtmlWidget(id=widget_id, **widget.model_dump())
+    widget_obj.updated_at = datetime.now(timezone.utc)
+    doc = serialize_datetime(widget_obj.model_dump())
+    result = await db.html_widgets.update_one({"id": widget_id}, {"$set": doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Widget no encontrado")
+    return widget_obj
+
+@api_router.delete("/admin/widgets/{widget_id}")
+async def admin_delete_widget(widget_id: str, username: str = Depends(verify_admin)):
+    result = await db.html_widgets.delete_one({"id": widget_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Widget no encontrado")
+    return {"message": "Widget eliminado"}
+
+# ==================== FILE UPLOAD ====================
+
+# Ensure uploads directory exists
+UPLOADS_DIR = Path("/app/frontend/public/uploads")
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+
+ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"}
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
+
+@api_router.post("/admin/upload")
+async def upload_file(file: UploadFile = File(...), username: str = Depends(verify_admin)):
+    # Validate file extension
+    file_ext = Path(file.filename).suffix.lower()
+    if file_ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Formato no permitido. Formatos válidos: {', '.join(ALLOWED_EXTENSIONS)}"
+        )
+    
+    # Generate unique filename
+    unique_id = str(uuid.uuid4())[:8]
+    safe_filename = f"{unique_id}_{file.filename.replace(' ', '_')}"
+    file_path = UPLOADS_DIR / safe_filename
+    
+    # Save file
+    try:
+        content = await file.read()
+        if len(content) > MAX_FILE_SIZE:
+            raise HTTPException(status_code=400, detail="El archivo excede el tamaño máximo de 10MB")
+        
+        with open(file_path, "wb") as f:
+            f.write(content)
+        
+        # Return the public URL path
+        return {
+            "success": True,
+            "filename": safe_filename,
+            "url": f"/uploads/{safe_filename}",
+            "size": len(content)
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error al guardar el archivo: {str(e)}")
+
+@api_router.get("/admin/uploads")
+async def list_uploads(username: str = Depends(verify_admin)):
+    """List all uploaded files"""
+    files = []
+    if UPLOADS_DIR.exists():
+        for file_path in UPLOADS_DIR.iterdir():
+            if file_path.is_file():
+                files.append({
+                    "filename": file_path.name,
+                    "url": f"/uploads/{file_path.name}",
+                    "size": file_path.stat().st_size
+                })
+    return {"files": files}
+
+@api_router.delete("/admin/uploads/{filename}")
+async def delete_upload(filename: str, username: str = Depends(verify_admin)):
+    """Delete an uploaded file"""
+    file_path = UPLOADS_DIR / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="Archivo no encontrado")
+    
+    try:
+        file_path.unlink()
+        return {"message": "Archivo eliminado"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error al eliminar: {str(e)}")
+
 # Include the router in the main app
 app.include_router(api_router)
 
