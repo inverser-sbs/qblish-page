@@ -144,6 +144,8 @@ const AdminSidebar = ({ isOpen, onClose, onLogout }) => {
     { icon: Mail, label: 'Contacto Estilos', path: '/admin/contact-styles' },
     { type: 'divider', label: 'Gestión' },
     { icon: MessageSquare, label: 'Leads / Contactos', path: '/admin/contacts' },
+    { icon: Image, label: 'Biblioteca Medios', path: '/admin/media' },
+    { icon: Code, label: 'Widgets HTML', path: '/admin/widgets' },
   ];
 
   const isActive = (path) => location.pathname === path;
