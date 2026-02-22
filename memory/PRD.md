@@ -15,8 +15,10 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - Gestión de leads/contactos
 - Analytics dashboard
 - Paleta de colores específica del cliente
+- Gestión de imágenes (subida y URL)
+- Módulo de widgets HTML personalizados
 
-## Implementado (22 Feb 2026)
+## Implementado
 
 ### Frontend (React + Tailwind + Framer Motion)
 - [x] Hero Section con imagen profesional y CTAs
@@ -29,17 +31,21 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - [x] Footer con redes sociales
 - [x] Blog Page completo
 - [x] Blog Post Page individual
+- [x] **Renderizado de Widgets HTML** en ubicaciones configurables
 
 ### Admin Panel
 - [x] Login seguro con autenticación HTTP Basic
 - [x] Dashboard con analytics
 - [x] Editor de Configuración General
-- [x] Editor de Hero Section
-- [x] Editor de Sobre Mí
-- [x] CRUD de Servicios
-- [x] CRUD de Testimonios
-- [x] CRUD de Blog Posts
+- [x] Editor de Hero Section con estilos de colores y tipografía
+- [x] Editor de Sobre Mí con estilos de colores y tipografía
+- [x] CRUD de Servicios + Editor de Estilos
+- [x] CRUD de Testimonios + Editor de Estilos
+- [x] CRUD de Blog Posts + Editor de Estilos
+- [x] Editor de Estilos de Contacto
 - [x] Gestión de Contactos/Leads con estados
+- [x] **Biblioteca de Medios** - Subida y gestión de imágenes
+- [x] **Widgets HTML** - Creación y gestión de código HTML personalizado
 
 ### Backend (FastAPI + MongoDB)
 - [x] API RESTful completa
@@ -47,6 +53,29 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - [x] CRUD para todas las secciones
 - [x] Datos por defecto auto-generados
 - [x] Serialización de fechas
+- [x] **Endpoints de subida de archivos** (/api/admin/upload, /api/admin/uploads)
+- [x] **Endpoints de widgets HTML** (/api/widgets, /api/admin/widgets)
+- [x] **Endpoint de contactos corregido** (usa body JSON en lugar de query params)
+
+## Características Nuevas (22 Feb 2026)
+
+### 1. Gestión de Imágenes
+- **Endpoint subida**: POST /api/admin/upload
+- **Formatos soportados**: JPG, JPEG, PNG, GIF, WebP, SVG
+- **Tamaño máximo**: 10MB
+- **Directorio**: /app/frontend/public/uploads
+- **Componente ImageInput**: Permite elegir entre subir archivo o usar URL
+
+### 2. Módulo Widgets HTML
+- **Endpoint público**: GET /api/widgets (con filtro por location)
+- **Endpoints admin**: CRUD completo en /api/admin/widgets
+- **Ubicaciones disponibles**: header, footer, before_contact, after_hero, sidebar
+- **Campos**: name, location, html_content, is_active, order
+
+### 3. Corrección Bug Contactos
+- **Endpoint**: PUT /api/admin/contacts/{id}/status
+- **Body JSON**: `{"status": "string", "notes": "string"}`
+- **Estados válidos**: new, contacted, converted, archived
 
 ## Paleta de Colores
 - Azul Autoridad: #1A2B48
@@ -65,26 +94,64 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - Usuario: admin
 - Contraseña: noelrivera922
 
-## Backlog P0/P1/P2
+## Backlog
 
 ### P0 (Completado)
 - [x] Sitio web funcional
 - [x] Panel admin completo
 - [x] Formulario de contacto
+- [x] Estilos dinámicos por sección
+- [x] Gestión de imágenes
+- [x] Módulo widgets HTML
+- [x] Bug contactos corregido
 
 ### P1 (Próximas)
 - [ ] Integración de email para notificaciones de contacto
-- [ ] Upload de imágenes desde admin (actualmente solo URLs)
-- [ ] SEO meta tags editables
-- [ ] Dockerfile para deployment
+- [ ] SEO meta tags editables desde admin
+- [ ] Dockerfile para deployment en EasyPanel
+- [ ] Exportación de contactos a CSV
 
 ### P2 (Futuras)
 - [ ] Integración con calendario para citas
-- [ ] Sección de videos YouTube
+- [ ] Sección de videos YouTube embebidos
 - [ ] Newsletter subscription
 - [ ] Multi-idioma (ES/EN)
+- [ ] Analytics más detallados (Google Analytics)
 
-## Próximos Pasos
-1. Agregar credenciales personalizadas para admin
-2. Configurar integración de email cuando esté listo
-3. Crear Dockerfile para deployment en EasyPanel
+## Testing
+- **Test report**: /app/test_reports/iteration_2.json
+- **Backend tests**: 22/22 passed (100%)
+- **Frontend tests**: All features verified via UI
+
+## Arquitectura de Archivos
+
+```
+/app/
+├── backend/
+│   ├── server.py          # FastAPI, modelos, endpoints
+│   └── tests/
+│       └── test_new_features.py
+├── frontend/
+│   ├── public/
+│   │   └── uploads/       # Archivos subidos
+│   └── src/
+│       ├── components/
+│       │   ├── admin/
+│       │   │   ├── AdminMedia.jsx
+│       │   │   ├── AdminWidgets.jsx
+│       │   │   ├── ImageInput.jsx
+│       │   │   └── ...
+│       │   └── ...Section.jsx
+│       ├── pages/
+│       │   ├── HomePage.jsx
+│       │   └── AdminPage.jsx
+│       └── lib/
+│           └── api.js
+└── memory/
+    └── PRD.md
+```
+
+## Próximos Pasos Recomendados
+1. Configurar integración de email para notificaciones
+2. Crear Dockerfile para deployment en EasyPanel
+3. Añadir meta tags SEO editables
