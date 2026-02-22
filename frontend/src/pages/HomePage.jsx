@@ -92,6 +92,7 @@ const HomePage = () => {
         setBlogPosts(blogRes.data);
         setBlogStyles(blogStylesRes.data);
         setContactStyles(contactStylesRes.data);
+        setWidgets(widgetsRes.data || []);
       } catch (error) {
         console.error('Error loading data:', error);
       } finally {
@@ -116,8 +117,10 @@ const HomePage = () => {
   return (
     <div className="min-h-screen bg-[#0F1419]" data-testid="home-page">
       <Header settings={settings} />
+      <HtmlWidgetRenderer widgets={widgets} location="header" />
       <main>
         <HeroSection data={hero} />
+        <HtmlWidgetRenderer widgets={widgets} location="after_hero" />
         <div className="section-divider" />
         <AboutSection data={about} />
         <div className="section-divider" />
@@ -127,8 +130,10 @@ const HomePage = () => {
         <div className="section-divider" />
         <BlogSection posts={blogPosts} styles={blogStyles} />
         <div className="section-divider" />
+        <HtmlWidgetRenderer widgets={widgets} location="before_contact" />
         <ContactSection settings={settings} styles={contactStyles} />
       </main>
+      <HtmlWidgetRenderer widgets={widgets} location="footer" />
       <Footer settings={settings} />
     </div>
   );
