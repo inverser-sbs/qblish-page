@@ -302,6 +302,29 @@ class Analytics(BaseModel):
     total_services: int = 0
     total_testimonials: int = 0
 
+# Widget HTML Model
+class HtmlWidget(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    location: str = "footer"  # header, footer, sidebar, before_contact, etc.
+    html_content: str
+    is_active: bool = True
+    order: int = 0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class HtmlWidgetCreate(BaseModel):
+    name: str
+    location: str = "footer"
+    html_content: str
+    is_active: bool = True
+    order: int = 0
+
+class ContactStatusUpdate(BaseModel):
+    status: str
+    notes: str = ""
+
 # ==================== HELPER FUNCTIONS ====================
 
 def serialize_datetime(obj: dict) -> dict:
