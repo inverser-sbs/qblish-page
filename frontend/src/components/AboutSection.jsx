@@ -5,34 +5,38 @@ import { useRef } from 'react';
 const AboutSection = ({ data }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const about = data || {};
 
-  const defaultData = {
-    section_title: 'Mi Historia',
-    subtitle: 'Del Ejecutivo Corporativo al Mentor Transformador',
-    content: `Durante casi dos décadas, me oculté tras una armadura técnica. Construí procesos, diseñé estructuras y busqué la perfección. Pero a mis 54 años, bajo la frecuencia del 9 (el Sabio) y la vibración maestra del 22 (el Constructor), he decidido soltar el apodo para reclamar mi nombre.
+  // Estilos dinámicos
+  const bgColor = about.bg_color || '#141B22';
+  const textColor = about.text_color || '#FFFFFF';
+  const subtitleColor = about.subtitle_color || '#FF8C42';
+  const accentColor = about.accent_color || '#6A4C93';
+  const statColor = about.stat_color || '#FF8C42';
+  const fontTitle = about.font_title || 'Playfair Display';
+  const fontBody = about.font_body || 'Manrope';
 
-Hoy no me presento ante ti como un cargo o un título. Soy Noel Rivera, y mi firma es 922. Represento la unión sagrada entre la sabiduría que da el servicio y la determinación inquebrantable de materializar realidades.
+  const stats = about.stats || [
+    { value: '18+', label: 'Años de Experiencia' },
+    { value: 'PNL', label: 'Certificado' },
+    { value: 'INVERSER', label: 'Mentor Partner' }
+  ];
 
-Mi existencia no se trata de lo que digo, sino de lo que mis acciones logran en ti. No quiero enseñarte teorías; quiero ser el canal para que tu propia música comience a sonar con una potencia imparable.`,
-    image_url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80',
-    stats: [
-      { value: '18+', label: 'Años de Experiencia' },
-      { value: 'PNL', label: 'Certificado' },
-      { value: 'INVERSER', label: 'Mentor Partner' }
-    ]
-  };
-
-  const about = { ...defaultData, ...data };
+  const content = about.content || 'Tu historia aquí...';
 
   return (
     <section 
       id="sobre-mi" 
       ref={ref}
       className="relative py-24 lg:py-32 overflow-hidden"
+      style={{ backgroundColor: bgColor }}
       data-testid="about-section"
     >
       {/* Background accent */}
-      <div className="absolute top-0 right-0 w-1/2 h-full bg-brand-authority-blue/10 -skew-x-12 transform origin-top-right" />
+      <div 
+        className="absolute top-0 right-0 w-1/2 h-full -skew-x-12 transform origin-top-right opacity-10"
+        style={{ backgroundColor: accentColor }}
+      />
       
       <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -45,18 +49,28 @@ Mi existencia no se trata de lo que digo, sino de lo que mis acciones logran en 
           >
             <div className="relative aspect-[4/5] rounded-2xl overflow-hidden">
               <img
-                src={about.image_url}
+                src={about.image_url || 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80'}
                 alt="Noel Rivera"
                 className="w-full h-full object-cover"
                 data-testid="about-image"
               />
-              {/* Overlay gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-brand-authority-blue/60 via-transparent to-transparent" />
+              <div 
+                className="absolute inset-0"
+                style={{ 
+                  background: `linear-gradient(to top, ${accentColor}99 0%, transparent 50%, transparent 100%)` 
+                }}
+              />
             </div>
             
             {/* Decorative elements */}
-            <div className="absolute -bottom-6 -right-6 w-48 h-48 border-2 border-brand-transmuter-violet/30 rounded-2xl -z-10" />
-            <div className="absolute -top-6 -left-6 w-32 h-32 bg-brand-energy-orange/10 rounded-full blur-3xl" />
+            <div 
+              className="absolute -bottom-6 -right-6 w-48 h-48 rounded-2xl -z-10"
+              style={{ border: `2px solid ${accentColor}4D` }}
+            />
+            <div 
+              className="absolute -top-6 -left-6 w-32 h-32 rounded-full blur-3xl"
+              style={{ backgroundColor: `${subtitleColor}1A` }}
+            />
           </motion.div>
 
           {/* Content */}
@@ -66,26 +80,36 @@ Mi existencia no se trata de lo que digo, sino de lo que mis acciones logran en 
             transition={{ duration: 0.8, delay: 0.2 }}
           >
             {/* Section label */}
-            <span className="text-xs font-mono tracking-widest text-brand-transmuter-violet uppercase mb-4 block">
+            <span 
+              className="text-xs tracking-widest uppercase mb-4 block"
+              style={{ fontFamily: fontBody, color: accentColor }}
+            >
               — Sobre Mí
             </span>
             
             {/* Title */}
             <h2 
-              className="font-heading text-4xl lg:text-5xl font-bold text-white mb-4"
+              className="text-4xl lg:text-5xl font-bold mb-4"
+              style={{ fontFamily: fontTitle, color: textColor }}
               data-testid="about-title"
             >
-              {about.section_title}
+              {about.section_title || 'Mi Historia'}
             </h2>
             
             {/* Subtitle */}
-            <p className="text-lg text-brand-energy-orange mb-8">
-              {about.subtitle}
+            <p 
+              className="text-lg mb-8"
+              style={{ fontFamily: fontBody, color: subtitleColor }}
+            >
+              {about.subtitle || 'Del Ejecutivo Corporativo al Mentor Transformador'}
             </p>
             
             {/* Content */}
-            <div className="space-y-4 text-gray-300 leading-relaxed mb-10">
-              {about.content.split('\n\n').map((paragraph, index) => (
+            <div 
+              className="space-y-4 mb-10 leading-relaxed"
+              style={{ fontFamily: fontBody, color: `${textColor}CC` }}
+            >
+              {content.split('\n\n').map((paragraph, index) => (
                 <p key={index} data-testid={`about-paragraph-${index}`}>
                   {paragraph}
                 </p>
@@ -94,7 +118,7 @@ Mi existencia no se trata de lo que digo, sino de lo que mis acciones logran en 
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-6">
-              {about.stats.map((stat, index) => (
+              {stats.map((stat, index) => (
                 <motion.div
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
@@ -103,10 +127,16 @@ Mi existencia no se trata de lo que digo, sino de lo que mis acciones logran en 
                   className="text-center lg:text-left"
                   data-testid={`about-stat-${index}`}
                 >
-                  <span className="block text-2xl lg:text-3xl font-bold text-brand-energy-orange mb-1">
+                  <span 
+                    className="block text-2xl lg:text-3xl font-bold mb-1"
+                    style={{ color: statColor }}
+                  >
                     {stat.value}
                   </span>
-                  <span className="text-xs font-mono tracking-wider text-gray-500 uppercase">
+                  <span 
+                    className="text-xs tracking-wider uppercase"
+                    style={{ fontFamily: fontBody, color: `${textColor}66` }}
+                  >
                     {stat.label}
                   </span>
                 </motion.div>
@@ -122,11 +152,23 @@ Mi existencia no se trata de lo que digo, sino de lo que mis acciones logran en 
           transition={{ duration: 0.8, delay: 0.6 }}
           className="mt-20 text-center"
         >
-          <blockquote className="glass rounded-2xl p-8 lg:p-12 max-w-4xl mx-auto">
-            <p className="font-heading text-xl lg:text-2xl text-white italic mb-4">
+          <blockquote 
+            className="rounded-2xl p-8 lg:p-12 max-w-4xl mx-auto backdrop-blur-xl"
+            style={{ 
+              backgroundColor: `${textColor}08`,
+              border: `1px solid ${textColor}15`
+            }}
+          >
+            <p 
+              className="text-xl lg:text-2xl italic mb-4"
+              style={{ fontFamily: fontTitle, color: textColor }}
+            >
               "No es mi voz, son mis acciones las que tocarán tu alma."
             </p>
-            <cite className="text-brand-transmuter-violet font-medium not-italic">
+            <cite 
+              className="font-medium not-italic"
+              style={{ color: accentColor }}
+            >
               — Noel Rivera 922
             </cite>
           </blockquote>
