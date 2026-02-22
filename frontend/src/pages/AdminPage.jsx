@@ -11,7 +11,13 @@ import {
   LogOut,
   Menu,
   X,
-  ChevronRight
+  ChevronRight,
+  Palette,
+  Home,
+  Briefcase,
+  Quote,
+  BookOpen,
+  Mail
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,6 +34,12 @@ import AdminServices from '@/components/admin/AdminServices';
 import AdminTestimonials from '@/components/admin/AdminTestimonials';
 import AdminBlog from '@/components/admin/AdminBlog';
 import AdminContacts from '@/components/admin/AdminContacts';
+import { 
+  AdminServicesStyles, 
+  AdminTestimonialsStyles, 
+  AdminBlogStyles, 
+  AdminContactStyles 
+} from '@/components/admin/AdminSectionStyles';
 
 const AdminLogin = ({ onLogin }) => {
   const [username, setUsername] = useState('');
