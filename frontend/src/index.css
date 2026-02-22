@@ -5,23 +5,23 @@
 @tailwind utilities;
 
 :root {
-    --background: #121212;
+    --background: #0F1419;
     --foreground: #F5F5F7;
-    --card: rgba(255, 255, 255, 0.05);
+    --card: rgba(255, 255, 255, 0.08);
     --card-foreground: #F5F5F7;
-    --popover: #1A1A1A;
+    --popover: #1A2430;
     --popover-foreground: #F5F5F7;
     --primary: #FF8C42;
-    --primary-foreground: #121212;
+    --primary-foreground: #0F1419;
     --secondary: #6A4C93;
     --secondary-foreground: #F5F5F7;
     --muted: #52525B;
     --muted-foreground: #A1A1AA;
     --accent: #43AA8B;
-    --accent-foreground: #121212;
+    --accent-foreground: #0F1419;
     --destructive: #EF4444;
     --destructive-foreground: #F5F5F7;
-    --border: rgba(255, 255, 255, 0.1);
+    --border: rgba(255, 255, 255, 0.15);
     --input: rgba(255, 255, 255, 0.1);
     --ring: rgba(106, 76, 147, 0.5);
     --radius: 0.75rem;
@@ -31,7 +31,16 @@
     --brand-transmuter-violet: #6A4C93;
     --brand-energy-orange: #FF8C42;
     --brand-evolution-green: #43AA8B;
-    --brand-carbon-black: #121212;
+    --brand-carbon-black: #0F1419;
+    
+    /* Section Backgrounds (customizable from admin) */
+    --bg-main: #0F1419;
+    --bg-hero: #0A0F14;
+    --bg-about: #141B22;
+    --bg-services: #0F1419;
+    --bg-testimonials: #1A2B48;
+    --bg-blog: #0F1419;
+    --bg-contact: #141B22;
 }
 
 * {
