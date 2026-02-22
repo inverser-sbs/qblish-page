@@ -302,6 +302,8 @@ const AdminPage = () => {
             <Route path="blog-styles" element={<AdminBlogStyles auth={auth} />} />
             <Route path="contact-styles" element={<AdminContactStyles auth={auth} />} />
             <Route path="contacts" element={<AdminContacts auth={auth} />} />
+            <Route path="media" element={<AdminMedia auth={auth} />} />
+            <Route path="widgets" element={<AdminWidgets auth={auth} />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </main>
