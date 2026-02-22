@@ -4,19 +4,32 @@ import { useRef, useState } from 'react';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const TestimonialCard = ({ testimonial, isActive }) => {
+const TestimonialCard = ({ testimonial, isActive, styles }) => {
+  const cardBg = styles?.card_bg_color || 'rgba(255,255,255,0.08)';
+  const cardBorder = styles?.card_border_color || 'rgba(255,255,255,0.15)';
+  const textColor = styles?.text_color || '#FFFFFF';
+  const starColor = styles?.star_color || '#FF8C42';
+  const accentColor = styles?.accent_color || '#FF8C42';
+
   return (
     <div 
-      className={`glass rounded-2xl p-8 transition-all duration-500 ${
+      className={`rounded-2xl p-8 transition-all duration-500 backdrop-blur-xl ${
         isActive ? 'scale-100 opacity-100' : 'scale-95 opacity-50'
       }`}
+      style={{ 
+        backgroundColor: cardBg,
+        border: `1px solid ${cardBorder}`
+      }}
       data-testid={`testimonial-card-${testimonial.id}`}
     >
       {/* Quote Icon */}
-      <Quote className="w-10 h-10 text-brand-transmuter-violet/30 mb-4" />
+      <Quote className="w-10 h-10 mb-4" style={{ color: `${accentColor}4D` }} />
       
       {/* Content */}
-      <p className="text-gray-300 text-lg leading-relaxed mb-6 italic">
+      <p 
+        className="text-lg leading-relaxed mb-6 italic"
+        style={{ color: `${textColor}CC` }}
+      >
         "{testimonial.content}"
       </p>
 
@@ -25,11 +38,8 @@ const TestimonialCard = ({ testimonial, isActive }) => {
         {[...Array(5)].map((_, i) => (
           <Star 
             key={i} 
-            className={`w-4 h-4 ${
-              i < testimonial.rating 
-                ? 'text-brand-energy-orange fill-brand-energy-orange' 
-                : 'text-gray-600'
-            }`}
+            className={`w-4 h-4 ${i < testimonial.rating ? 'fill-current' : ''}`}
+            style={{ color: i < testimonial.rating ? starColor : `${textColor}33` }}
           />
         ))}
       </div>
@@ -43,15 +53,18 @@ const TestimonialCard = ({ testimonial, isActive }) => {
             className="w-12 h-12 rounded-full object-cover"
           />
         ) : (
-          <div className="w-12 h-12 rounded-full bg-brand-transmuter-violet/20 flex items-center justify-center">
-            <span className="text-brand-transmuter-violet font-bold text-lg">
+          <div 
+            className="w-12 h-12 rounded-full flex items-center justify-center"
+            style={{ backgroundColor: `${accentColor}33` }}
+          >
+            <span className="font-bold text-lg" style={{ color: accentColor }}>
               {testimonial.name.charAt(0)}
             </span>
           </div>
         )}
         <div>
-          <p className="font-semibold text-white">{testimonial.name}</p>
-          <p className="text-sm text-gray-500">
+          <p className="font-semibold" style={{ color: textColor }}>{testimonial.name}</p>
+          <p className="text-sm" style={{ color: `${textColor}66` }}>
             {testimonial.role}{testimonial.company && `, ${testimonial.company}`}
           </p>
         </div>
@@ -60,10 +73,17 @@ const TestimonialCard = ({ testimonial, isActive }) => {
   );
 };
 
-const TestimonialsSection = ({ testimonials }) => {
+const TestimonialsSection = ({ testimonials, styles }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Estilos dinámicos
+  const bgColor = styles?.bg_color || '#1A2B48';
+  const textColor = styles?.text_color || '#FFFFFF';
+  const accentColor = styles?.accent_color || '#FF8C42';
+  const fontTitle = styles?.font_title || 'Playfair Display';
+  const fontBody = styles?.font_body || 'Manrope';
 
   const defaultTestimonials = [
     {
@@ -71,23 +91,7 @@ const TestimonialsSection = ({ testimonials }) => {
       name: 'María González',
       role: 'CEO',
       company: 'TechStart Solutions',
-      content: 'El acompañamiento de Noel transformó completamente mi visión del liderazgo. Su metodología de Neurocoaching me permitió desbloquear patrones que limitaban mi crecimiento empresarial.',
-      rating: 5
-    },
-    {
-      id: '2',
-      name: 'Carlos Mendoza',
-      role: 'Director de Operaciones',
-      company: 'Innovate Corp',
-      content: 'La combinación de experiencia corporativa y herramientas de coaching que ofrece Noel es única. Logré implementar metodologías ágiles que triplicaron la productividad de mi equipo.',
-      rating: 5
-    },
-    {
-      id: '3',
-      name: 'Ana Martínez',
-      role: 'Coach Certificada',
-      company: 'Mentor Academy',
-      content: 'Gracias al programa de certificación, pude convertir mi pasión por ayudar a otros en un negocio rentable. El ecosistema de Inverser me dio todas las herramientas que necesitaba.',
+      content: 'El acompañamiento de Noel transformó completamente mi visión del liderazgo.',
       rating: 5
     }
   ];
@@ -107,11 +111,9 @@ const TestimonialsSection = ({ testimonials }) => {
       id="testimonios" 
       ref={ref}
       className="relative py-24 lg:py-32 overflow-hidden"
+      style={{ backgroundColor: bgColor }}
       data-testid="testimonials-section"
     >
-      {/* Background */}
-      <div className="absolute inset-0 bg-brand-authority-blue/20" />
-      
       <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -120,28 +122,35 @@ const TestimonialsSection = ({ testimonials }) => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <span className="text-xs font-mono tracking-widest text-brand-transmuter-violet uppercase mb-4 block">
-            — Testimonios
+          <span 
+            className="text-xs tracking-widest uppercase mb-4 block"
+            style={{ fontFamily: fontBody, color: accentColor }}
+          >
+            — {styles?.section_subtitle || 'Testimonios'}
           </span>
           <h2 
-            className="font-heading text-4xl lg:text-5xl font-bold text-white mb-6"
+            className="text-4xl lg:text-5xl font-bold mb-6"
+            style={{ fontFamily: fontTitle, color: textColor }}
             data-testid="testimonials-title"
           >
-            Lo que dicen mis clientes
+            {styles?.section_title || 'Lo que dicen mis clientes'}
           </h2>
-          <p className="text-gray-400 max-w-2xl mx-auto text-lg">
-            Historias reales de transformación y evolución sostenida.
+          <p 
+            className="max-w-2xl mx-auto text-lg"
+            style={{ fontFamily: fontBody, color: `${textColor}99` }}
+          >
+            {styles?.section_description || 'Historias reales de transformación y evolución sostenida.'}
           </p>
         </motion.div>
 
-        {/* Testimonials Carousel */}
+        {/* Testimonials */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={isInView ? { opacity: 1 } : {}}
           transition={{ duration: 0.6, delay: 0.2 }}
           className="relative"
         >
-          {/* Desktop View - Show all */}
+          {/* Desktop View */}
           <div className="hidden lg:grid lg:grid-cols-3 gap-8">
             {testimonialList.map((testimonial, index) => (
               <motion.div
@@ -150,12 +159,12 @@ const TestimonialsSection = ({ testimonials }) => {
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.1 * index }}
               >
-                <TestimonialCard testimonial={testimonial} isActive={true} />
+                <TestimonialCard testimonial={testimonial} isActive={true} styles={styles} />
               </motion.div>
             ))}
           </div>
 
-          {/* Mobile View - Carousel */}
+          {/* Mobile Carousel */}
           <div className="lg:hidden">
             <div className="overflow-hidden">
               <div 
@@ -164,7 +173,7 @@ const TestimonialsSection = ({ testimonials }) => {
               >
                 {testimonialList.map((testimonial) => (
                   <div key={testimonial.id} className="w-full flex-shrink-0 px-2">
-                    <TestimonialCard testimonial={testimonial} isActive={true} />
+                    <TestimonialCard testimonial={testimonial} isActive={true} styles={styles} />
                   </div>
                 ))}
               </div>
@@ -176,24 +185,23 @@ const TestimonialsSection = ({ testimonials }) => {
                 variant="outline"
                 size="icon"
                 onClick={prevTestimonial}
-                className="rounded-full border-white/20 text-white hover:bg-white/10"
-                data-testid="prev-testimonial"
+                className="rounded-full"
+                style={{ borderColor: `${textColor}33`, color: textColor }}
               >
                 <ChevronLeft className="h-5 w-5" />
               </Button>
 
-              {/* Dots */}
               <div className="flex gap-2">
                 {testimonialList.map((_, index) => (
                   <button
                     key={index}
                     onClick={() => setCurrentIndex(index)}
-                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      index === currentIndex 
-                        ? 'w-8 bg-brand-energy-orange' 
-                        : 'bg-white/30 hover:bg-white/50'
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      index === currentIndex ? 'w-8' : 'w-2'
                     }`}
-                    data-testid={`testimonial-dot-${index}`}
+                    style={{ 
+                      backgroundColor: index === currentIndex ? accentColor : `${textColor}4D`
+                    }}
                   />
                 ))}
               </div>
@@ -202,8 +210,8 @@ const TestimonialsSection = ({ testimonials }) => {
                 variant="outline"
                 size="icon"
                 onClick={nextTestimonial}
-                className="rounded-full border-white/20 text-white hover:bg-white/10"
-                data-testid="next-testimonial"
+                className="rounded-full"
+                style={{ borderColor: `${textColor}33`, color: textColor }}
               >
                 <ChevronRight className="h-5 w-5" />
               </Button>
