@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { fetchHero, adminUpdateHero } from '@/lib/api';
 import { toast } from 'sonner';
+import ImageInput from './ImageInput';
 
 const ColorInput = ({ id, label, value, onChange }) => (
   <div className="space-y-2">
