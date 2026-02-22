@@ -102,10 +102,44 @@ export const adminDeleteBlogPost = (id, username, password) =>
 export const adminGetContacts = (username, password) => 
   api.get('/admin/contacts', getAdminConfig(username, password));
 
-export const adminUpdateContactStatus = (id, status, notes, username, password) => 
-  api.put(`/admin/contacts/${id}/status?status=${status}&notes=${encodeURIComponent(notes)}`, {}, getAdminConfig(username, password));
+export const adminUpdateContactStatus = (id, data, username, password) => 
+  api.put(`/admin/contacts/${id}/status`, data, getAdminConfig(username, password));
 
 export const adminDeleteContact = (id, username, password) => 
   api.delete(`/admin/contacts/${id}`, getAdminConfig(username, password));
+
+// HTML Widgets
+export const fetchWidgets = (location = null) => 
+  api.get('/widgets', { params: location ? { location } : {} });
+
+export const adminGetWidgets = (username, password) => 
+  api.get('/admin/widgets', getAdminConfig(username, password));
+
+export const adminCreateWidget = (data, username, password) => 
+  api.post('/admin/widgets', data, getAdminConfig(username, password));
+
+export const adminUpdateWidget = (id, data, username, password) => 
+  api.put(`/admin/widgets/${id}`, data, getAdminConfig(username, password));
+
+export const adminDeleteWidget = (id, username, password) => 
+  api.delete(`/admin/widgets/${id}`, getAdminConfig(username, password));
+
+// File Upload
+export const adminUploadFile = async (file, username, password) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return api.post('/admin/upload', formData, {
+    ...getAdminConfig(username, password),
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+};
+
+export const adminGetUploads = (username, password) => 
+  api.get('/admin/uploads', getAdminConfig(username, password));
+
+export const adminDeleteUpload = (filename, username, password) => 
+  api.delete(`/admin/uploads/${filename}`, getAdminConfig(username, password));
 
 export default api;
