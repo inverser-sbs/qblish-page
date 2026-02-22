@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { submitContact } from '@/lib/api';
 import { toast } from 'sonner';
 
-const ContactSection = ({ settings }) => {
+const ContactSection = ({ settings, styles }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,6 +23,18 @@ const ContactSection = ({ settings }) => {
     service_interest: '',
     message: ''
   });
+
+  // Estilos dinámicos
+  const bgColor = styles?.bg_color || '#141B22';
+  const textColor = styles?.text_color || '#FFFFFF';
+  const formBgColor = styles?.form_bg_color || 'rgba(255,255,255,0.08)';
+  const inputBgColor = styles?.input_bg_color || 'rgba(255,255,255,0.05)';
+  const inputBorderColor = styles?.input_border_color || 'rgba(255,255,255,0.1)';
+  const buttonBgColor = styles?.button_bg_color || '#FF8C42';
+  const buttonTextColor = styles?.button_text_color || '#0F1419';
+  const accentColor = styles?.accent_color || '#6A4C93';
+  const fontTitle = styles?.font_title || 'Playfair Display';
+  const fontBody = styles?.font_body || 'Manrope';
 
   const handleChange = (e) => {
     setFormData(prev => ({
@@ -45,31 +57,22 @@ const ContactSection = ({ settings }) => {
     try {
       await submitContact(formData);
       setIsSubmitted(true);
-      toast.success('¡Mensaje enviado correctamente!', {
-        description: 'Me pondré en contacto contigo pronto.'
-      });
+      toast.success('¡Mensaje enviado correctamente!');
       setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        company: '',
-        service_interest: '',
-        message: ''
+        name: '', email: '', phone: '', company: '', service_interest: '', message: ''
       });
     } catch (error) {
-      toast.error('Error al enviar el mensaje', {
-        description: 'Por favor, intenta de nuevo más tarde.'
-      });
+      toast.error('Error al enviar el mensaje');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const socialLinks = [
-    { icon: Linkedin, url: settings?.social_linkedin || 'https://linkedin.com/in/noelrivera922', label: 'LinkedIn' },
-    { icon: Instagram, url: settings?.social_instagram || 'https://instagram.com/noelrivera922', label: 'Instagram' },
-    { icon: Facebook, url: settings?.social_facebook || 'https://facebook.com/noelrivera922', label: 'Facebook' },
-    { icon: Youtube, url: settings?.social_youtube || 'https://youtube.com/@noelrivera922', label: 'YouTube' },
+    { icon: Linkedin, url: settings?.social_linkedin || '#', label: 'LinkedIn' },
+    { icon: Instagram, url: settings?.social_instagram || '#', label: 'Instagram' },
+    { icon: Facebook, url: settings?.social_facebook || '#', label: 'Facebook' },
+    { icon: Youtube, url: settings?.social_youtube || '#', label: 'YouTube' },
   ];
 
   return (
@@ -77,11 +80,9 @@ const ContactSection = ({ settings }) => {
       id="contacto" 
       ref={ref}
       className="relative py-24 lg:py-32"
+      style={{ backgroundColor: bgColor }}
       data-testid="contact-section"
     >
-      {/* Background */}
-      <div className="absolute inset-0 neural-bg" />
-      
       <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-16">
           {/* Left Column - Info */}
@@ -90,47 +91,60 @@ const ContactSection = ({ settings }) => {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6 }}
           >
-            <span className="text-xs font-mono tracking-widest text-brand-transmuter-violet uppercase mb-4 block">
-              — Contacto
+            <span 
+              className="text-xs tracking-widest uppercase mb-4 block"
+              style={{ fontFamily: fontBody, color: accentColor }}
+            >
+              — {styles?.section_subtitle || 'Contacto'}
             </span>
             <h2 
-              className="font-heading text-4xl lg:text-5xl font-bold text-white mb-6"
+              className="text-4xl lg:text-5xl font-bold mb-6"
+              style={{ fontFamily: fontTitle, color: textColor }}
               data-testid="contact-title"
             >
-              Inicia tu<br />
-              <span className="text-brand-energy-orange">Transformación</span>
+              {(styles?.section_title || 'Inicia tu Transformación').split(' ').slice(0, 2).join(' ')}<br />
+              <span style={{ color: buttonBgColor }}>
+                {(styles?.section_title || 'Inicia tu Transformación').split(' ').slice(2).join(' ') || 'Transformación'}
+              </span>
             </h2>
-            <p className="text-gray-400 text-lg mb-10 leading-relaxed">
-              ¿Listo para dar el primer paso hacia tu evolución sostenida? 
-              Completa el formulario y me pondré en contacto contigo para 
-              explorar cómo puedo acompañarte en tu camino.
+            <p 
+              className="text-lg mb-10 leading-relaxed"
+              style={{ fontFamily: fontBody, color: `${textColor}99` }}
+            >
+              {styles?.section_description || '¿Listo para dar el primer paso hacia tu evolución sostenida?'}
             </p>
 
             {/* Contact Info */}
             <div className="space-y-6 mb-10">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-brand-authority-blue/30 flex items-center justify-center">
-                  <MapPin className="w-5 h-5 text-brand-transmuter-violet" />
+                <div 
+                  className="w-12 h-12 rounded-xl flex items-center justify-center"
+                  style={{ backgroundColor: `${accentColor}4D` }}
+                >
+                  <MapPin className="w-5 h-5" style={{ color: accentColor }} />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Ubicación</p>
-                  <p className="text-white">Galicia, España | Miami, USA</p>
+                  <p className="text-sm" style={{ color: `${textColor}66` }}>Ubicación</p>
+                  <p style={{ color: textColor }}>Galicia, España | Miami, USA</p>
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-brand-authority-blue/30 flex items-center justify-center">
-                  <Mail className="w-5 h-5 text-brand-transmuter-violet" />
+                <div 
+                  className="w-12 h-12 rounded-xl flex items-center justify-center"
+                  style={{ backgroundColor: `${accentColor}4D` }}
+                >
+                  <Mail className="w-5 h-5" style={{ color: accentColor }} />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Email</p>
-                  <p className="text-white">contacto@noelrivera.com</p>
+                  <p className="text-sm" style={{ color: `${textColor}66` }}>Email</p>
+                  <p style={{ color: textColor }}>contacto@noelrivera.com</p>
                 </div>
               </div>
             </div>
 
             {/* Social Links */}
             <div>
-              <p className="text-sm text-gray-500 mb-4">Sígueme en redes</p>
+              <p className="text-sm mb-4" style={{ color: `${textColor}66` }}>Sígueme en redes</p>
               <div className="flex gap-4">
                 {socialLinks.map((social, index) => (
                   <a
@@ -138,9 +152,13 @@ const ContactSection = ({ settings }) => {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-xl glass flex items-center justify-center text-gray-400 hover:text-brand-energy-orange hover:border-brand-energy-orange/50 transition-all duration-300"
+                    className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 backdrop-blur-xl"
+                    style={{ 
+                      backgroundColor: `${textColor}08`,
+                      border: `1px solid ${textColor}15`,
+                      color: `${textColor}99`
+                    }}
                     data-testid={`social-${social.label.toLowerCase()}`}
-                    aria-label={social.label}
                   >
                     <social.icon className="w-5 h-5" />
                   </a>
@@ -155,22 +173,34 @@ const ContactSection = ({ settings }) => {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <div className="glass rounded-2xl p-8 lg:p-10">
+            <div 
+              className="rounded-2xl p-8 lg:p-10 backdrop-blur-xl"
+              style={{ 
+                backgroundColor: formBgColor,
+                border: `1px solid ${textColor}15`
+              }}
+            >
               {isSubmitted ? (
                 <div className="text-center py-12">
-                  <div className="w-20 h-20 rounded-full bg-brand-evolution-green/20 flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle className="w-10 h-10 text-brand-evolution-green" />
+                  <div 
+                    className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
+                    style={{ backgroundColor: '#43AA8B33' }}
+                  >
+                    <CheckCircle className="w-10 h-10" style={{ color: '#43AA8B' }} />
                   </div>
-                  <h3 className="font-heading text-2xl font-bold text-white mb-4">
+                  <h3 
+                    className="text-2xl font-bold mb-4"
+                    style={{ fontFamily: fontTitle, color: textColor }}
+                  >
                     ¡Mensaje Enviado!
                   </h3>
-                  <p className="text-gray-400 mb-6">
+                  <p className="mb-6" style={{ color: `${textColor}99` }}>
                     Gracias por contactarme. Te responderé lo antes posible.
                   </p>
                   <Button 
                     onClick={() => setIsSubmitted(false)}
                     variant="outline"
-                    className="border-white/20 text-white hover:bg-white/10"
+                    style={{ borderColor: `${textColor}33`, color: textColor }}
                   >
                     Enviar otro mensaje
                   </Button>
@@ -179,7 +209,7 @@ const ContactSection = ({ settings }) => {
                 <form onSubmit={handleSubmit} className="space-y-6" data-testid="contact-form">
                   <div className="grid sm:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="name" className="text-gray-300">Nombre *</Label>
+                      <Label htmlFor="name" style={{ color: `${textColor}CC` }}>Nombre *</Label>
                       <Input
                         id="name"
                         name="name"
@@ -187,12 +217,16 @@ const ContactSection = ({ settings }) => {
                         onChange={handleChange}
                         required
                         placeholder="Tu nombre"
-                        className="bg-white/5 border-white/10 focus:border-brand-transmuter-violet text-white placeholder:text-gray-500"
-                        data-testid="contact-name"
+                        style={{ 
+                          backgroundColor: inputBgColor, 
+                          borderColor: inputBorderColor,
+                          color: textColor
+                        }}
+                        className="placeholder:text-gray-500"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="email" className="text-gray-300">Email *</Label>
+                      <Label htmlFor="email" style={{ color: `${textColor}CC` }}>Email *</Label>
                       <Input
                         id="email"
                         name="email"
@@ -201,46 +235,64 @@ const ContactSection = ({ settings }) => {
                         onChange={handleChange}
                         required
                         placeholder="tu@email.com"
-                        className="bg-white/5 border-white/10 focus:border-brand-transmuter-violet text-white placeholder:text-gray-500"
-                        data-testid="contact-email"
+                        style={{ 
+                          backgroundColor: inputBgColor, 
+                          borderColor: inputBorderColor,
+                          color: textColor
+                        }}
+                        className="placeholder:text-gray-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-gray-300">Teléfono</Label>
+                      <Label htmlFor="phone" style={{ color: `${textColor}CC` }}>Teléfono</Label>
                       <Input
                         id="phone"
                         name="phone"
                         value={formData.phone}
                         onChange={handleChange}
                         placeholder="+34 600 000 000"
-                        className="bg-white/5 border-white/10 focus:border-brand-transmuter-violet text-white placeholder:text-gray-500"
-                        data-testid="contact-phone"
+                        style={{ 
+                          backgroundColor: inputBgColor, 
+                          borderColor: inputBorderColor,
+                          color: textColor
+                        }}
+                        className="placeholder:text-gray-500"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="company" className="text-gray-300">Empresa</Label>
+                      <Label htmlFor="company" style={{ color: `${textColor}CC` }}>Empresa</Label>
                       <Input
                         id="company"
                         name="company"
                         value={formData.company}
                         onChange={handleChange}
                         placeholder="Tu empresa"
-                        className="bg-white/5 border-white/10 focus:border-brand-transmuter-violet text-white placeholder:text-gray-500"
-                        data-testid="contact-company"
+                        style={{ 
+                          backgroundColor: inputBgColor, 
+                          borderColor: inputBorderColor,
+                          color: textColor
+                        }}
+                        className="placeholder:text-gray-500"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="service_interest" className="text-gray-300">¿Qué servicio te interesa?</Label>
+                    <Label style={{ color: `${textColor}CC` }}>¿Qué servicio te interesa?</Label>
                     <Select onValueChange={handleSelectChange} value={formData.service_interest}>
-                      <SelectTrigger className="bg-white/5 border-white/10 focus:border-brand-transmuter-violet text-white" data-testid="contact-service">
+                      <SelectTrigger 
+                        style={{ 
+                          backgroundColor: inputBgColor, 
+                          borderColor: inputBorderColor,
+                          color: textColor
+                        }}
+                      >
                         <SelectValue placeholder="Selecciona un servicio" />
                       </SelectTrigger>
-                      <SelectContent className="bg-background-paper border-white/10">
+                      <SelectContent className="bg-[#1A2430] border-white/10">
                         <SelectItem value="certificacion">Certificación Neurocoaching</SelectItem>
                         <SelectItem value="mentor-partner">Mentor & Partner Program</SelectItem>
                         <SelectItem value="iprofesional">iProfesional</SelectItem>
@@ -251,7 +303,7 @@ const ContactSection = ({ settings }) => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="message" className="text-gray-300">Mensaje *</Label>
+                    <Label htmlFor="message" style={{ color: `${textColor}CC` }}>Mensaje *</Label>
                     <Textarea
                       id="message"
                       name="message"
@@ -259,21 +311,27 @@ const ContactSection = ({ settings }) => {
                       onChange={handleChange}
                       required
                       rows={4}
-                      placeholder="Cuéntame sobre tu situación actual y qué tipo de transformación buscas..."
-                      className="bg-white/5 border-white/10 focus:border-brand-transmuter-violet text-white placeholder:text-gray-500 resize-none"
-                      data-testid="contact-message"
+                      placeholder="Cuéntame sobre tu situación actual..."
+                      style={{ 
+                        backgroundColor: inputBgColor, 
+                        borderColor: inputBorderColor,
+                        color: textColor
+                      }}
+                      className="placeholder:text-gray-500 resize-none"
                     />
                   </div>
 
                   <Button 
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-brand-energy-orange text-brand-carbon-black hover:bg-white font-semibold py-6 rounded-full transition-all duration-300"
+                    className="w-full font-semibold py-6 rounded-full transition-all duration-300"
+                    style={{ 
+                      backgroundColor: buttonBgColor, 
+                      color: buttonTextColor 
+                    }}
                     data-testid="contact-submit"
                   >
-                    {isSubmitting ? (
-                      'Enviando...'
-                    ) : (
+                    {isSubmitting ? 'Enviando...' : (
                       <>
                         Enviar Mensaje
                         <Send className="ml-2 h-5 w-5" />
