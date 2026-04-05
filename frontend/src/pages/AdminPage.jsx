@@ -20,7 +20,8 @@ import {
   Mail,
   Image,
   Code,
-  Navigation
+  Navigation,
+  Clock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +41,7 @@ import AdminContacts from '@/components/admin/AdminContacts';
 import AdminWidgets from '@/components/admin/AdminWidgets';
 import AdminMedia from '@/components/admin/AdminMedia';
 import AdminMenu from '@/components/admin/AdminMenu';
+import AdminTimeline from '@/components/admin/AdminTimeline';
 import { 
   AdminServicesStyles, 
   AdminTestimonialsStyles, 
@@ -145,6 +147,7 @@ const AdminSidebar = ({ isOpen, onClose, onLogout }) => {
     { icon: Palette, label: 'Estilos Blog', path: '/admin/blog-styles', indent: true },
     { icon: Mail, label: 'Contacto Estilos', path: '/admin/contact-styles' },
     { type: 'divider', label: 'Gestión' },
+    { icon: Clock, label: 'Línea de Tiempo', path: '/admin/timeline' },
     { icon: Navigation, label: 'Menús', path: '/admin/menu' },
     { icon: MessageSquare, label: 'Leads / Contactos', path: '/admin/contacts' },
     { icon: Image, label: 'Biblioteca Medios', path: '/admin/media' },
@@ -310,6 +313,7 @@ const AdminPage = () => {
             <Route path="media" element={<AdminMedia auth={auth} />} />
             <Route path="widgets" element={<AdminWidgets auth={auth} />} />
             <Route path="menu" element={<AdminMenu auth={auth} />} />
+            <Route path="timeline" element={<AdminTimeline auth={auth} />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </main>

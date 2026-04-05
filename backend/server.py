@@ -118,6 +118,9 @@ Mi existencia no se trata de lo que digo, sino de lo que mis acciones logran en 
         {"value": "PNL", "label": "Certificado"},
         {"value": "INVERSER", "label": "Mentor Partner"}
     ]
+    # Timeline button
+    timeline_button_text: str = "Ver mi trayectoria"
+    timeline_button_enabled: bool = True
     # Styles
     bg_color: str = "#141B22"
     text_color: str = "#FFFFFF"
@@ -341,6 +344,32 @@ class MenuItemCreate(BaseModel):
     order: int = 0
     parent_id: Optional[str] = None
     menu_location: str = "header"
+
+# Timeline Event Model
+class TimelineEvent(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    subtitle: str = ""
+    description: str
+    year: str  # Could be "2005" or "2005-2010"
+    image_url: Optional[str] = None
+    icon: str = "Briefcase"
+    color: str = "#6A4C93"
+    is_active: bool = True
+    order: int = 0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TimelineEventCreate(BaseModel):
+    title: str
+    subtitle: str = ""
+    description: str
+    year: str
+    image_url: Optional[str] = None
+    icon: str = "Briefcase"
+    color: str = "#6A4C93"
+    is_active: bool = True
+    order: int = 0
 
 class Analytics(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -996,6 +1025,101 @@ async def admin_delete_menu_item(item_id: str, username: str = Depends(verify_ad
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Item de menú no encontrado")
     return {"message": "Item eliminado"}
+
+# ==================== TIMELINE ====================
+
+# Public: Get timeline events
+@api_router.get("/timeline", response_model=List[TimelineEvent])
+async def get_timeline():
+    events = await db.timeline_events.find({"is_active": True}, {"_id": 0}).sort("order", 1).to_list(100)
+    if not events:
+        # Create default timeline events
+        default_events = [
+            TimelineEvent(
+                id="timeline-1",
+                title="Inicio de Carrera Corporativa",
+                subtitle="Primeros pasos en el mundo empresarial",
+                description="Comencé mi trayectoria en el sector corporativo, desarrollando habilidades técnicas y de gestión que serían la base de mi carrera.",
+                year="2006",
+                icon="Briefcase",
+                color="#6A4C93",
+                order=0
+            ),
+            TimelineEvent(
+                id="timeline-2",
+                title="Certificación en PNL",
+                subtitle="Transformación personal y profesional",
+                description="Obtuve mi certificación en Programación Neurolingüística, lo que marcó un punto de inflexión en mi enfoque hacia el desarrollo humano.",
+                year="2012",
+                icon="Brain",
+                color="#FF8C42",
+                order=1
+            ),
+            TimelineEvent(
+                id="timeline-3",
+                title="Fundación de Metodología Ágil",
+                subtitle="Innovación en gestión empresarial",
+                description="Desarrollé e implementé metodologías ágiles en múltiples organizaciones, transformando la forma de trabajar de equipos enteros.",
+                year="2016",
+                icon="Rocket",
+                color="#43AA8B",
+                order=2
+            ),
+            TimelineEvent(
+                id="timeline-4",
+                title="Neurocoaching y Mentoría",
+                subtitle="El nacimiento de INVERSER",
+                description="Integré todas mis experiencias para crear un sistema único de coaching que combina neurociencia, agilidad y desarrollo personal.",
+                year="2020",
+                icon="Sparkles",
+                color="#6A4C93",
+                order=3
+            ),
+            TimelineEvent(
+                id="timeline-5",
+                title="Expansión Internacional",
+                subtitle="Alianza con INVERSER SBS LLC (USA)",
+                description="Establecí alianzas estratégicas para llevar mi metodología a nivel internacional, impactando vidas en múltiples países.",
+                year="2024",
+                icon="Globe",
+                color="#FF8C42",
+                order=4
+            )
+        ]
+        for event in default_events:
+            doc = serialize_datetime(event.model_dump())
+            await db.timeline_events.insert_one(doc)
+        return default_events
+    return [deserialize_datetime(e, ["created_at"]) for e in events]
+
+# Admin: Timeline CRUD
+@api_router.get("/admin/timeline", response_model=List[TimelineEvent])
+async def admin_get_timeline(username: str = Depends(verify_admin)):
+    events = await db.timeline_events.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    return [deserialize_datetime(e, ["created_at"]) for e in events]
+
+@api_router.post("/admin/timeline", response_model=TimelineEvent)
+async def admin_create_timeline_event(event: TimelineEventCreate, username: str = Depends(verify_admin)):
+    event_obj = TimelineEvent(**event.model_dump())
+    doc = serialize_datetime(event_obj.model_dump())
+    await db.timeline_events.insert_one(doc)
+    return event_obj
+
+@api_router.put("/admin/timeline/{event_id}", response_model=TimelineEvent)
+async def admin_update_timeline_event(event_id: str, event: TimelineEventCreate, username: str = Depends(verify_admin)):
+    event_obj = TimelineEvent(id=event_id, **event.model_dump())
+    doc = serialize_datetime(event_obj.model_dump())
+    result = await db.timeline_events.update_one({"id": event_id}, {"$set": doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Evento no encontrado")
+    return event_obj
+
+@api_router.delete("/admin/timeline/{event_id}")
+async def admin_delete_timeline_event(event_id: str, username: str = Depends(verify_admin)):
+    result = await db.timeline_events.delete_one({"id": event_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Evento no encontrado")
+    return {"message": "Evento eliminado"}
 
 # Admin: Auth Check
 @api_router.get("/admin/auth-check")

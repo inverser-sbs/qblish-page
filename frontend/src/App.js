@@ -6,6 +6,7 @@ import BlogPage from "@/pages/BlogPage";
 import BlogPostPage from "@/pages/BlogPostPage";
 import AdminPage from "@/pages/AdminPage";
 import SubmitTestimonialPage from "@/pages/SubmitTestimonialPage";
+import TimelinePage from "@/pages/TimelinePage";
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:slug" element={<BlogPostPage />} />
           <Route path="/testimonio" element={<SubmitTestimonialPage />} />
+          <Route path="/trayectoria" element={<TimelinePage />} />
           <Route path="/admin/*" element={<AdminPage />} />
         </Routes>
       </BrowserRouter>

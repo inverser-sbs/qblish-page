@@ -180,4 +180,19 @@ export const adminUpdateMenuItem = (id, data, username, password) =>
 export const adminDeleteMenuItem = (id, username, password) => 
   api.delete(`/admin/menu/${id}`, getAdminConfig(username, password));
 
+// Timeline
+export const fetchTimeline = () => api.get('/timeline');
+
+export const adminGetTimeline = (username, password) => 
+  api.get('/admin/timeline', getAdminConfig(username, password));
+
+export const adminCreateTimelineEvent = (data, username, password) => 
+  api.post('/admin/timeline', data, getAdminConfig(username, password));
+
+export const adminUpdateTimelineEvent = (id, data, username, password) => 
+  api.put(`/admin/timeline/${id}`, data, getAdminConfig(username, password));
+
+export const adminDeleteTimelineEvent = (id, username, password) => 
+  api.delete(`/admin/timeline/${id}`, getAdminConfig(username, password));
+
 export default api;

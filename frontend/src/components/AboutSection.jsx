@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const AboutSection = ({ data }) => {
   const ref = useRef(null);
@@ -15,6 +18,10 @@ const AboutSection = ({ data }) => {
   const statColor = about.stat_color || '#FF8C42';
   const fontTitle = about.font_title || 'Playfair Display';
   const fontBody = about.font_body || 'Manrope';
+
+  // Timeline button config
+  const timelineButtonText = about.timeline_button_text || 'Ver mi trayectoria';
+  const timelineButtonEnabled = about.timeline_button_enabled !== false;
 
   const stats = about.stats || [
     { value: '18+', label: 'Años de Experiencia' },
@@ -106,7 +113,7 @@ const AboutSection = ({ data }) => {
             
             {/* Content */}
             <div 
-              className="space-y-4 mb-10 leading-relaxed"
+              className="space-y-4 mb-8 leading-relaxed"
               style={{ fontFamily: fontBody, color: `${textColor}CC` }}
             >
               {content.split('\n\n').map((paragraph, index) => (
@@ -116,6 +123,33 @@ const AboutSection = ({ data }) => {
               ))}
             </div>
 
+            {/* Timeline Button */}
+            {timelineButtonEnabled && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.5, delay: 0.4 }}
+                className="mb-10"
+              >
+                <Button 
+                  asChild
+                  variant="outline"
+                  className="group rounded-full px-6 py-5 border-2 transition-all duration-300 hover:scale-105"
+                  style={{ 
+                    borderColor: accentColor, 
+                    color: accentColor,
+                    backgroundColor: 'transparent'
+                  }}
+                  data-testid="timeline-button"
+                >
+                  <Link to="/trayectoria">
+                    {timelineButtonText}
+                    <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </Button>
+              </motion.div>
+            )}
+
             {/* Stats */}
             <div className="grid grid-cols-3 gap-6">
               {stats.map((stat, index) => (
@@ -123,7 +157,7 @@ const AboutSection = ({ data }) => {
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
+                  transition={{ duration: 0.5, delay: 0.5 + index * 0.1 }}
                   className="text-center lg:text-left"
                   data-testid={`about-stat-${index}`}
                 >

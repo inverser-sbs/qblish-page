@@ -197,6 +197,41 @@ const AdminAbout = ({ auth }) => {
               </CardContent>
             </Card>
 
+            {/* Timeline Button Config */}
+            <Card className="bg-white/5 border-white/10">
+              <CardHeader>
+                <CardTitle className="text-white">Botón de Trayectoria</CardTitle>
+                <CardDescription>Enlace a la línea de tiempo</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-gray-300">Mostrar botón</Label>
+                    <p className="text-xs text-gray-500">Habilita el botón "Ver mi trayectoria"</p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    id="timeline_button_enabled"
+                    name="timeline_button_enabled"
+                    checked={about?.timeline_button_enabled !== false}
+                    onChange={(e) => handleChange({ target: { name: 'timeline_button_enabled', value: e.target.checked }})}
+                    className="w-5 h-5 rounded border-white/20 bg-white/5"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="timeline_button_text" className="text-gray-300">Texto del botón</Label>
+                  <Input
+                    id="timeline_button_text"
+                    name="timeline_button_text"
+                    value={about?.timeline_button_text || 'Ver mi trayectoria'}
+                    onChange={handleChange}
+                    placeholder="Ver mi trayectoria"
+                    className="bg-white/5 border-white/10 text-white"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="bg-white/5 border-white/10">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
