@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
-import { useRef, useState } from 'react';
-import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
+import { useRef, useState, useEffect } from 'react';
+import { Star, ChevronLeft, ChevronRight, Quote, MessageSquarePlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 
 const TestimonialCard = ({ testimonial, isActive, styles }) => {
   const cardBg = styles?.card_bg_color || 'rgba(255,255,255,0.08)';
@@ -13,7 +14,7 @@ const TestimonialCard = ({ testimonial, isActive, styles }) => {
 
   return (
     <div 
-      className={`rounded-2xl p-8 transition-all duration-500 backdrop-blur-xl ${
+      className={`rounded-2xl p-6 md:p-8 transition-all duration-500 backdrop-blur-xl h-full ${
         isActive ? 'scale-100 opacity-100' : 'scale-95 opacity-50'
       }`}
       style={{ 
@@ -23,11 +24,11 @@ const TestimonialCard = ({ testimonial, isActive, styles }) => {
       data-testid={`testimonial-card-${testimonial.id}`}
     >
       {/* Quote Icon */}
-      <Quote className="w-10 h-10 mb-4" style={{ color: `${accentColor}4D` }} />
+      <Quote className="w-8 h-8 md:w-10 md:h-10 mb-4" style={{ color: `${accentColor}4D` }} />
       
       {/* Content */}
       <p 
-        className="text-lg leading-relaxed mb-6 italic"
+        className="text-base md:text-lg leading-relaxed mb-6 italic"
         style={{ color: `${textColor}CC` }}
       >
         "{testimonial.content}"
@@ -77,6 +78,9 @@ const TestimonialsSection = ({ testimonials, styles }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [currentIndex, setCurrentIndex] = useState(0);
+  const touchStartX = useRef(0);
+  const touchEndX = useRef(0);
+  const carouselRef = useRef(null);
 
   // Estilos dinámicos
   const bgColor = styles?.bg_color || '#1A2B48';
@@ -105,6 +109,40 @@ const TestimonialsSection = ({ testimonials, styles }) => {
   const prevTestimonial = () => {
     setCurrentIndex((prev) => (prev - 1 + testimonialList.length) % testimonialList.length);
   };
+
+  // Touch handlers for swipe
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e) => {
+    touchEndX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    const diff = touchStartX.current - touchEndX.current;
+    const threshold = 50; // Minimum swipe distance
+
+    if (Math.abs(diff) > threshold) {
+      if (diff > 0) {
+        // Swipe left - next
+        nextTestimonial();
+      } else {
+        // Swipe right - previous
+        prevTestimonial();
+      }
+    }
+  };
+
+  // Auto-advance on mobile every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (window.innerWidth < 1024) {
+        nextTestimonial();
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [testimonialList.length]);
 
   return (
     <section 
@@ -152,7 +190,7 @@ const TestimonialsSection = ({ testimonials, styles }) => {
         >
           {/* Desktop View */}
           <div className="hidden lg:grid lg:grid-cols-3 gap-8">
-            {testimonialList.map((testimonial, index) => (
+            {testimonialList.slice(0, 6).map((testimonial, index) => (
               <motion.div
                 key={testimonial.id}
                 initial={{ opacity: 0, y: 30 }}
@@ -164,11 +202,17 @@ const TestimonialsSection = ({ testimonials, styles }) => {
             ))}
           </div>
 
-          {/* Mobile Carousel */}
+          {/* Mobile/Tablet Carousel with Touch Swipe */}
           <div className="lg:hidden">
-            <div className="overflow-hidden">
+            <div 
+              ref={carouselRef}
+              className="overflow-hidden touch-pan-y"
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+            >
               <div 
-                className="flex transition-transform duration-500 ease-out"
+                className="flex transition-transform duration-300 ease-out"
                 style={{ transform: `translateX(-${currentIndex * 100}%)` }}
               >
                 {testimonialList.map((testimonial) => (
@@ -179,13 +223,18 @@ const TestimonialsSection = ({ testimonials, styles }) => {
               </div>
             </div>
 
-            {/* Navigation */}
-            <div className="flex justify-center items-center gap-4 mt-8">
+            {/* Swipe indicator */}
+            <p className="text-center text-sm mt-4" style={{ color: `${textColor}66` }}>
+              ← Desliza para ver más →
+            </p>
+
+            {/* Navigation Dots & Arrows */}
+            <div className="flex justify-center items-center gap-4 mt-6">
               <Button
                 variant="outline"
                 size="icon"
                 onClick={prevTestimonial}
-                className="rounded-full"
+                className="rounded-full h-10 w-10"
                 style={{ borderColor: `${textColor}33`, color: textColor }}
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -202,6 +251,7 @@ const TestimonialsSection = ({ testimonials, styles }) => {
                     style={{ 
                       backgroundColor: index === currentIndex ? accentColor : `${textColor}4D`
                     }}
+                    aria-label={`Ir al testimonio ${index + 1}`}
                   />
                 ))}
               </div>
@@ -210,13 +260,33 @@ const TestimonialsSection = ({ testimonials, styles }) => {
                 variant="outline"
                 size="icon"
                 onClick={nextTestimonial}
-                className="rounded-full"
+                className="rounded-full h-10 w-10"
                 style={{ borderColor: `${textColor}33`, color: textColor }}
               >
                 <ChevronRight className="h-5 w-5" />
               </Button>
             </div>
           </div>
+        </motion.div>
+
+        {/* CTA to submit testimonial */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.4 }}
+          className="text-center mt-12"
+        >
+          <Button
+            asChild
+            variant="outline"
+            className="rounded-full px-8"
+            style={{ borderColor: `${accentColor}4D`, color: accentColor }}
+          >
+            <Link to="/testimonio">
+              <MessageSquarePlus className="w-4 h-4 mr-2" />
+              Deja tu testimonio
+            </Link>
+          </Button>
         </motion.div>
       </div>
     </section>

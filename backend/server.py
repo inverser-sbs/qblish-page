@@ -242,7 +242,10 @@ class Testimonial(BaseModel):
     avatar_url: Optional[str] = None
     rating: int = 5
     is_active: bool = True
+    is_approved: bool = False  # Requires admin approval
     order: int = 0
+    email: Optional[str] = None  # For follow-up
+    source: str = "admin"  # "admin" or "public"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class TestimonialCreate(BaseModel):
@@ -253,7 +256,19 @@ class TestimonialCreate(BaseModel):
     avatar_url: Optional[str] = None
     rating: int = 5
     is_active: bool = True
+    is_approved: bool = False
     order: int = 0
+    email: Optional[str] = None
+    source: str = "admin"
+
+# Public testimonial submission (from public form)
+class TestimonialPublicSubmit(BaseModel):
+    name: str
+    role: str
+    company: str = ""
+    content: str
+    rating: int = 5
+    email: Optional[str] = None
 
 class BlogPost(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -492,9 +507,13 @@ async def get_services():
 # Testimonials (Public - Read Only)
 @api_router.get("/testimonials", response_model=List[Testimonial])
 async def get_testimonials():
-    testimonials = await db.testimonials.find({"is_active": True}, {"_id": 0}).sort("order", 1).to_list(100)
+    # Only show active AND approved testimonials
+    testimonials = await db.testimonials.find(
+        {"is_active": True, "is_approved": True}, 
+        {"_id": 0}
+    ).sort("order", 1).to_list(100)
     if not testimonials:
-        # Create default testimonials
+        # Create default testimonials (auto-approved)
         default_testimonials = [
             Testimonial(
                 id="test-1",
@@ -503,7 +522,9 @@ async def get_testimonials():
                 company="TechStart Solutions",
                 content="El acompañamiento de Noel transformó completamente mi visión del liderazgo. Su metodología de Neurocoaching me permitió desbloquear patrones que limitaban mi crecimiento empresarial.",
                 rating=5,
-                order=0
+                order=0,
+                is_approved=True,
+                source="admin"
             ),
             Testimonial(
                 id="test-2",
@@ -512,7 +533,9 @@ async def get_testimonials():
                 company="Innovate Corp",
                 content="La combinación de experiencia corporativa y herramientas de coaching que ofrece Noel es única. Logré implementar metodologías ágiles que triplicaron la productividad de mi equipo.",
                 rating=5,
-                order=1
+                order=1,
+                is_approved=True,
+                source="admin"
             ),
             Testimonial(
                 id="test-3",
@@ -521,7 +544,9 @@ async def get_testimonials():
                 company="Mentor Academy",
                 content="Gracias al programa de certificación, pude convertir mi pasión por ayudar a otros en un negocio rentable. El ecosistema de Inverser me dio todas las herramientas que necesitaba.",
                 rating=5,
-                order=2
+                order=2,
+                is_approved=True,
+                source="admin"
             )
         ]
         for testimonial in default_testimonials:
@@ -529,6 +554,79 @@ async def get_testimonials():
             await db.testimonials.insert_one(doc)
         return default_testimonials
     return [deserialize_datetime(t, ["created_at"]) for t in testimonials]
+
+# Public testimonial submission endpoint
+@api_router.post("/testimonials/submit")
+async def submit_public_testimonial(testimonial: TestimonialPublicSubmit):
+    """Public endpoint for submitting testimonials - requires admin approval"""
+    new_testimonial = Testimonial(
+        name=testimonial.name,
+        role=testimonial.role,
+        company=testimonial.company,
+        content=testimonial.content,
+        rating=testimonial.rating,
+        email=testimonial.email,
+        is_active=True,
+        is_approved=False,  # Requires admin approval
+        source="public",
+        order=999  # Will be at the end until admin reorders
+    )
+    doc = serialize_datetime(new_testimonial.model_dump())
+    await db.testimonials.insert_one(doc)
+    return {
+        "success": True,
+        "message": "Gracias por tu testimonio. Será revisado y publicado pronto.",
+        "id": new_testimonial.id
+    }
+
+# Public testimonial submission with photo upload
+@api_router.post("/testimonials/submit-with-photo")
+async def submit_testimonial_with_photo(
+    name: str,
+    role: str,
+    content: str,
+    rating: int = 5,
+    company: str = "",
+    email: str = "",
+    photo: Optional[UploadFile] = File(None)
+):
+    """Public endpoint for submitting testimonials with photo"""
+    avatar_url = None
+    
+    # Handle photo upload if provided
+    if photo:
+        file_ext = Path(photo.filename).suffix.lower()
+        if file_ext in ALLOWED_EXTENSIONS:
+            unique_id = str(uuid.uuid4())[:8]
+            safe_filename = f"testimonial_{unique_id}{file_ext}"
+            file_path = UPLOADS_DIR / safe_filename
+            
+            content_bytes = await photo.read()
+            if len(content_bytes) <= MAX_FILE_SIZE:
+                with open(file_path, "wb") as f:
+                    f.write(content_bytes)
+                avatar_url = f"/uploads/{safe_filename}"
+    
+    new_testimonial = Testimonial(
+        name=name,
+        role=role,
+        company=company,
+        content=content,
+        rating=rating,
+        email=email if email else None,
+        avatar_url=avatar_url,
+        is_active=True,
+        is_approved=False,
+        source="public",
+        order=999
+    )
+    doc = serialize_datetime(new_testimonial.model_dump())
+    await db.testimonials.insert_one(doc)
+    return {
+        "success": True,
+        "message": "Gracias por tu testimonio. Será revisado y publicado pronto.",
+        "id": new_testimonial.id
+    }
 
 # Blog Posts (Public - Read Only, only published)
 @api_router.get("/blog", response_model=List[BlogPost])
@@ -682,12 +780,21 @@ async def admin_delete_service(service_id: str, username: str = Depends(verify_a
 # Admin: Testimonials CRUD
 @api_router.get("/admin/testimonials", response_model=List[Testimonial])
 async def admin_get_testimonials(username: str = Depends(verify_admin)):
-    testimonials = await db.testimonials.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    # Get ALL testimonials (including pending approval)
+    testimonials = await db.testimonials.find({}, {"_id": 0}).sort([("is_approved", 1), ("order", 1)]).to_list(100)
+    return [deserialize_datetime(t, ["created_at"]) for t in testimonials]
+
+@api_router.get("/admin/testimonials/pending")
+async def admin_get_pending_testimonials(username: str = Depends(verify_admin)):
+    """Get only pending (not approved) testimonials"""
+    testimonials = await db.testimonials.find({"is_approved": False}, {"_id": 0}).sort("created_at", -1).to_list(100)
     return [deserialize_datetime(t, ["created_at"]) for t in testimonials]
 
 @api_router.post("/admin/testimonials", response_model=Testimonial)
 async def admin_create_testimonial(testimonial: TestimonialCreate, username: str = Depends(verify_admin)):
     testimonial_obj = Testimonial(**testimonial.model_dump())
+    testimonial_obj.is_approved = True  # Admin-created testimonials are auto-approved
+    testimonial_obj.source = "admin"
     doc = serialize_datetime(testimonial_obj.model_dump())
     await db.testimonials.insert_one(doc)
     return testimonial_obj
@@ -700,6 +807,25 @@ async def admin_update_testimonial(testimonial_id: str, testimonial: Testimonial
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Testimonio no encontrado")
     return testimonial_obj
+
+@api_router.put("/admin/testimonials/{testimonial_id}/approve")
+async def admin_approve_testimonial(testimonial_id: str, username: str = Depends(verify_admin)):
+    """Approve a pending testimonial"""
+    result = await db.testimonials.update_one(
+        {"id": testimonial_id},
+        {"$set": {"is_approved": True}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Testimonio no encontrado")
+    return {"message": "Testimonio aprobado"}
+
+@api_router.put("/admin/testimonials/{testimonial_id}/reject")
+async def admin_reject_testimonial(testimonial_id: str, username: str = Depends(verify_admin)):
+    """Reject (delete) a pending testimonial"""
+    result = await db.testimonials.delete_one({"id": testimonial_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Testimonio no encontrado")
+    return {"message": "Testimonio rechazado"}
 
 @api_router.delete("/admin/testimonials/{testimonial_id}")
 async def admin_delete_testimonial(testimonial_id: str, username: str = Depends(verify_admin)):

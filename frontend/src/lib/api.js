@@ -76,14 +76,33 @@ export const adminDeleteService = (id, username, password) =>
 export const adminGetTestimonials = (username, password) => 
   api.get('/admin/testimonials', getAdminConfig(username, password));
 
+export const adminGetPendingTestimonials = (username, password) => 
+  api.get('/admin/testimonials/pending', getAdminConfig(username, password));
+
 export const adminCreateTestimonial = (data, username, password) => 
   api.post('/admin/testimonials', data, getAdminConfig(username, password));
 
 export const adminUpdateTestimonial = (id, data, username, password) => 
   api.put(`/admin/testimonials/${id}`, data, getAdminConfig(username, password));
 
+export const adminApproveTestimonial = (id, username, password) => 
+  api.put(`/admin/testimonials/${id}/approve`, {}, getAdminConfig(username, password));
+
+export const adminRejectTestimonial = (id, username, password) => 
+  api.put(`/admin/testimonials/${id}/reject`, {}, getAdminConfig(username, password));
+
 export const adminDeleteTestimonial = (id, username, password) => 
   api.delete(`/admin/testimonials/${id}`, getAdminConfig(username, password));
+
+// Public Testimonial Submission
+export const submitTestimonial = (data) => 
+  api.post('/testimonials/submit', data);
+
+export const submitTestimonialWithPhoto = async (formData) => {
+  return api.post('/testimonials/submit-with-photo', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+};
 
 // Blog Admin
 export const adminGetBlogPosts = (username, password) => 

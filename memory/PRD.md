@@ -41,7 +41,8 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - [x] Editor de Sobre Mí con estilos de colores y tipografía
 - [x] **CRUD de Servicios con Layout Bento Grid configurable**
 - [x] Editor de Estilos de Servicios
-- [x] CRUD de Testimonios + Editor de Estilos
+- [x] **CRUD de Testimonios con moderación y ordenamiento**
+- [x] Editor de Estilos de Testimonios
 - [x] CRUD de Blog Posts + Editor de Estilos
 - [x] Editor de Estilos de Contacto
 - [x] Gestión de Contactos/Leads con estados
@@ -78,7 +79,19 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - **Body JSON**: `{"status": "string", "notes": "string"}`
 - **Estados válidos**: new, contacted, converted, archived
 
-### 4. Layout Bento Grid para Servicios (NUEVO)
+### 5. Sistema de Testimonios Mejorado (NUEVO)
+- **Página pública**: `/testimonio` para que clientes dejen sus testimonios
+- **Subida de foto**: Los usuarios pueden subir su foto al enviar testimonio
+- **Moderación**: Testimonios no se publican hasta aprobación del admin
+- **Estados**: `is_approved: true/false` controla visibilidad pública
+- **Ordenamiento**: Flechas arriba/abajo para reordenar testimonios aprobados
+- **Swipe móvil**: Carousel con touch swipe en dispositivos móviles
+- **Endpoints nuevos**:
+  - `POST /api/testimonials/submit` - Envío público sin foto
+  - `POST /api/testimonials/submit-with-photo` - Envío público con foto
+  - `GET /api/admin/testimonials/pending` - Lista pendientes
+  - `PUT /api/admin/testimonials/{id}/approve` - Aprobar
+  - `PUT /api/admin/testimonials/{id}/reject` - Rechazar
 - **Tamaños disponibles**:
   - `small` (1x1): Compacto, ideal para servicios secundarios
   - `medium` (1x2): Alto, para servicios con más detalle
