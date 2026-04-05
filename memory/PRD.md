@@ -104,11 +104,11 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - [x] Gestión de imágenes
 - [x] Módulo widgets HTML
 - [x] Bug contactos corregido
+- [x] **Archivos de Docker para EasyPanel**
 
 ### P1 (Próximas)
 - [ ] Integración de email para notificaciones de contacto
 - [ ] SEO meta tags editables desde admin
-- [ ] Dockerfile para deployment en EasyPanel
 - [ ] Exportación de contactos a CSV
 
 ### P2 (Futuras)
@@ -117,6 +117,27 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - [ ] Newsletter subscription
 - [ ] Multi-idioma (ES/EN)
 - [ ] Analytics más detallados (Google Analytics)
+
+## Deployment (EasyPanel)
+
+### Archivos creados:
+- `/app/Dockerfile` - Multi-stage build (Node + Python + Nginx)
+- `/app/docker-compose.yml` - Para desarrollo local
+- `/app/deploy/nginx.conf` - Configuración de proxy y SPA
+- `/app/deploy/supervisord.conf` - Gestión de procesos
+- `/app/.dockerignore` - Optimización de build
+- `/app/.env.example` - Variables de entorno documentadas
+- `/app/DEPLOY.md` - Guía completa de despliegue
+
+### Variables de Entorno Requeridas:
+| Variable | Descripción |
+|----------|-------------|
+| `PUBLIC_URL` | URL pública del sitio |
+| `MONGO_URL` | Conexión a MongoDB |
+| `DB_NAME` | Nombre de la base de datos |
+| `ADMIN_USERNAME` | Usuario del admin |
+| `ADMIN_PASSWORD` | Contraseña del admin |
+| `CORS_ORIGINS` | Orígenes permitidos |
 
 ## Testing
 - **Test report**: /app/test_reports/iteration_2.json
@@ -127,13 +148,20 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 
 ```
 /app/
+├── Dockerfile              # Multi-stage build
+├── docker-compose.yml      # Para desarrollo local
+├── .dockerignore           # Archivos excluidos del build
+├── .env.example            # Variables documentadas
+├── DEPLOY.md               # Guía de despliegue
+├── deploy/
+│   ├── nginx.conf          # Configuración Nginx
+│   └── supervisord.conf    # Gestión de procesos
 ├── backend/
-│   ├── server.py          # FastAPI, modelos, endpoints
+│   ├── server.py           # FastAPI, modelos, endpoints
 │   └── tests/
-│       └── test_new_features.py
 ├── frontend/
 │   ├── public/
-│   │   └── uploads/       # Archivos subidos
+│   │   └── uploads/        # Archivos subidos
 │   └── src/
 │       ├── components/
 │       │   ├── admin/

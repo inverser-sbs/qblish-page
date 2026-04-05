@@ -1,0 +1,39 @@
+# Git
+.git
+.gitignore
+
+# Node
+frontend/node_modules
+frontend/.pnp
+frontend/.pnp.js
+
+# Build outputs
+frontend/build
+
+# Testing
+frontend/coverage
+backend/__pycache__
+backend/.pytest_cache
+backend/tests
+*.pyc
+
+# Development
+.env.local
+.env.development
+.env.test
+*.log
+.DS_Store
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Memory and reports (development only)
+memory/
+test_reports/
+test_result.md
+
+# Emergent specific
+.emergent

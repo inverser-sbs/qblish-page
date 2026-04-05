@@ -825,8 +825,11 @@ async def admin_delete_widget(widget_id: str, username: str = Depends(verify_adm
 
 # ==================== FILE UPLOAD ====================
 
-# Ensure uploads directory exists
-UPLOADS_DIR = Path("/app/frontend/public/uploads")
+# Uploads directory - /var/www/html/uploads in production, /app/frontend/public/uploads in dev
+UPLOADS_DIR = Path(os.environ.get("UPLOADS_DIR", "/app/frontend/public/uploads"))
+if not UPLOADS_DIR.exists():
+    # Try production path
+    UPLOADS_DIR = Path("/var/www/html/uploads")
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"}
