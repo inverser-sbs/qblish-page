@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, UploadFile, File
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, UploadFile, File, Form
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
@@ -582,12 +582,12 @@ async def submit_public_testimonial(testimonial: TestimonialPublicSubmit):
 # Public testimonial submission with photo upload
 @api_router.post("/testimonials/submit-with-photo")
 async def submit_testimonial_with_photo(
-    name: str,
-    role: str,
-    content: str,
-    rating: int = 5,
-    company: str = "",
-    email: str = "",
+    name: str = Form(...),
+    role: str = Form(...),
+    content: str = Form(...),
+    rating: int = Form(5),
+    company: str = Form(""),
+    email: str = Form(""),
     photo: Optional[UploadFile] = File(None)
 ):
     """Public endpoint for submitting testimonials with photo"""
