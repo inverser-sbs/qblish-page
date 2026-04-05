@@ -166,13 +166,13 @@ const AdminSidebar = ({ isOpen, onClose, onLogout }) => {
       {/* Sidebar */}
       <aside className={`
         fixed top-0 left-0 h-full w-64 bg-background-paper border-r border-white/10 z-50
-        transform transition-transform duration-300
+        transform transition-transform duration-300 flex flex-col
         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
         lg:translate-x-0
       `}>
-        <div className="p-6">
+        <div className="p-6 flex-shrink-0">
           {/* Logo */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between">
             <a href="/" className="font-heading text-xl font-bold text-white">
               NOEL RIVERA
             </a>
@@ -180,14 +180,16 @@ const AdminSidebar = ({ isOpen, onClose, onLogout }) => {
               <X className="w-5 h-5" />
             </button>
           </div>
+        </div>
 
-          {/* Navigation */}
+        {/* Navigation - Scrollable */}
+        <div className="flex-1 overflow-y-auto px-6 pb-4">
           <nav className="space-y-1">
             {menuItems.map((item, idx) => {
               if (item.type === 'divider') {
                 return (
                   <div key={idx} className="pt-4 pb-2">
-                    <span className="text-xs font-mono tracking-wider text-gray-500 uppercase px-4">
+                    <span className="text-xs font-mono tracking-wider text-gray-500 uppercase">
                       {item.label}
                     </span>
                   </div>
@@ -201,18 +203,18 @@ const AdminSidebar = ({ isOpen, onClose, onLogout }) => {
                     onClose();
                   }}
                   className={`
-                    w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all duration-200
-                    ${item.indent ? 'pl-8 text-sm' : ''}
+                    w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200
+                    ${item.indent ? 'pl-6 text-sm' : ''}
                     ${isActive(item.path) 
                       ? 'bg-brand-transmuter-violet/20 text-brand-transmuter-violet' 
                       : 'text-gray-400 hover:text-white hover:bg-white/5'
                     }
                   `}
                 >
-                  <item.icon className={`${item.indent ? 'w-4 h-4' : 'w-5 h-5'}`} />
-                  <span className="font-medium">{item.label}</span>
+                  <item.icon className={`${item.indent ? 'w-4 h-4' : 'w-5 h-5'} flex-shrink-0`} />
+                  <span className="font-medium truncate">{item.label}</span>
                   {isActive(item.path) && (
-                    <ChevronRight className="w-4 h-4 ml-auto" />
+                    <ChevronRight className="w-4 h-4 ml-auto flex-shrink-0" />
                   )}
                 </button>
               );
@@ -220,8 +222,8 @@ const AdminSidebar = ({ isOpen, onClose, onLogout }) => {
           </nav>
         </div>
 
-        {/* Logout */}
-        <div className="absolute bottom-6 left-6 right-6">
+        {/* Logout - Fixed at bottom */}
+        <div className="p-6 border-t border-white/10 flex-shrink-0">
           <Button
             onClick={onLogout}
             variant="outline"

@@ -20,7 +20,7 @@ const locationOptions = [
 ];
 
 const iconOptions = [
-  { value: '', label: 'Sin icono' },
+  { value: 'none', label: 'Sin icono' },
   { value: 'Home', label: 'Inicio' },
   { value: 'User', label: 'Usuario' },
   { value: 'Briefcase', label: 'Servicios' },
@@ -373,8 +373,8 @@ const AdminMenu = ({ auth }) => {
                 <div className="space-y-2">
                   <Label className="text-gray-300">Icono (opcional)</Label>
                   <Select 
-                    value={editingItem.icon || ''} 
-                    onValueChange={(v) => handleChange('icon', v)}
+                    value={editingItem.icon || 'none'} 
+                    onValueChange={(v) => handleChange('icon', v === 'none' ? '' : v)}
                   >
                     <SelectTrigger className="bg-white/5 border-white/10 text-white">
                       <SelectValue placeholder="Sin icono" />
