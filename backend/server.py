@@ -318,6 +318,30 @@ class ContactCreate(BaseModel):
     message: str
     service_interest: str = ""
 
+# Menu Item Model
+class MenuItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    label: str
+    link: str
+    icon: Optional[str] = None
+    is_external: bool = False  # Opens in new tab if true
+    is_active: bool = True
+    order: int = 0
+    parent_id: Optional[str] = None  # For submenus
+    menu_location: str = "header"  # header, footer, mobile
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class MenuItemCreate(BaseModel):
+    label: str
+    link: str
+    icon: Optional[str] = None
+    is_external: bool = False
+    is_active: bool = True
+    order: int = 0
+    parent_id: Optional[str] = None
+    menu_location: str = "header"
+
 class Analytics(BaseModel):
     model_config = ConfigDict(extra="ignore")
     total_contacts: int = 0
@@ -913,6 +937,65 @@ async def admin_get_analytics(username: str = Depends(verify_admin)):
         total_services=total_services,
         total_testimonials=total_testimonials
     )
+
+# ==================== MENU MANAGEMENT ====================
+
+# Public: Get menu items by location
+@api_router.get("/menu")
+async def get_menu(location: str = "header"):
+    items = await db.menu_items.find(
+        {"is_active": True, "menu_location": location}, 
+        {"_id": 0}
+    ).sort("order", 1).to_list(50)
+    
+    if not items and location == "header":
+        # Create default menu items
+        default_items = [
+            MenuItem(id="menu-1", label="Inicio", link="#hero", order=0, menu_location="header"),
+            MenuItem(id="menu-2", label="Sobre Mí", link="#sobre-mi", order=1, menu_location="header"),
+            MenuItem(id="menu-3", label="Servicios", link="#servicios", order=2, menu_location="header"),
+            MenuItem(id="menu-4", label="Testimonios", link="#testimonios", order=3, menu_location="header"),
+            MenuItem(id="menu-5", label="Blog", link="/blog", order=4, menu_location="header"),
+            MenuItem(id="menu-6", label="Contacto", link="#contacto", order=5, menu_location="header"),
+        ]
+        for item in default_items:
+            doc = serialize_datetime(item.model_dump())
+            await db.menu_items.insert_one(doc)
+        return default_items
+    
+    return [deserialize_datetime(item, ["created_at"]) for item in items]
+
+# Admin: Menu CRUD
+@api_router.get("/admin/menu", response_model=List[MenuItem])
+async def admin_get_menu(location: Optional[str] = None, username: str = Depends(verify_admin)):
+    query = {}
+    if location:
+        query["menu_location"] = location
+    items = await db.menu_items.find(query, {"_id": 0}).sort([("menu_location", 1), ("order", 1)]).to_list(100)
+    return [deserialize_datetime(item, ["created_at"]) for item in items]
+
+@api_router.post("/admin/menu", response_model=MenuItem)
+async def admin_create_menu_item(item: MenuItemCreate, username: str = Depends(verify_admin)):
+    menu_item = MenuItem(**item.model_dump())
+    doc = serialize_datetime(menu_item.model_dump())
+    await db.menu_items.insert_one(doc)
+    return menu_item
+
+@api_router.put("/admin/menu/{item_id}", response_model=MenuItem)
+async def admin_update_menu_item(item_id: str, item: MenuItemCreate, username: str = Depends(verify_admin)):
+    menu_item = MenuItem(id=item_id, **item.model_dump())
+    doc = serialize_datetime(menu_item.model_dump())
+    result = await db.menu_items.update_one({"id": item_id}, {"$set": doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Item de menú no encontrado")
+    return menu_item
+
+@api_router.delete("/admin/menu/{item_id}")
+async def admin_delete_menu_item(item_id: str, username: str = Depends(verify_admin)):
+    result = await db.menu_items.delete_one({"id": item_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Item de menú no encontrado")
+    return {"message": "Item eliminado"}
 
 # Admin: Auth Check
 @api_router.get("/admin/auth-check")

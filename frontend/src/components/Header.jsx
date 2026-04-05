@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { fetchMenu } from '@/lib/api';
 
 const Header = ({ settings }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [menuItems, setMenuItems] = useState([]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -15,14 +17,52 @@ const Header = ({ settings }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navItems = [
-    { label: 'Inicio', href: '#hero' },
-    { label: 'Sobre Mí', href: '#sobre-mi' },
-    { label: 'Servicios', href: '#servicios' },
-    { label: 'Testimonios', href: '#testimonios' },
-    { label: 'Blog', href: '#blog' },
-    { label: 'Contacto', href: '#contacto' },
-  ];
+  useEffect(() => {
+    const loadMenu = async () => {
+      try {
+        const response = await fetchMenu('header');
+        if (response.data && response.data.length > 0) {
+          setMenuItems(response.data);
+        } else {
+          // Fallback default menu
+          setMenuItems([
+            { id: '1', label: 'Inicio', link: '#hero' },
+            { id: '2', label: 'Sobre Mí', link: '#sobre-mi' },
+            { id: '3', label: 'Servicios', link: '#servicios' },
+            { id: '4', label: 'Testimonios', link: '#testimonios' },
+            { id: '5', label: 'Blog', link: '/blog' },
+            { id: '6', label: 'Contacto', link: '#contacto' },
+          ]);
+        }
+      } catch (error) {
+        console.error('Error loading menu:', error);
+        // Fallback
+        setMenuItems([
+          { id: '1', label: 'Inicio', link: '#hero' },
+          { id: '2', label: 'Sobre Mí', link: '#sobre-mi' },
+          { id: '3', label: 'Servicios', link: '#servicios' },
+          { id: '4', label: 'Testimonios', link: '#testimonios' },
+          { id: '5', label: 'Blog', link: '/blog' },
+          { id: '6', label: 'Contacto', link: '#contacto' },
+        ]);
+      }
+    };
+    loadMenu();
+  }, []);
+
+  const handleNavClick = (item, e) => {
+    // Close mobile menu
+    setIsMobileMenuOpen(false);
+    
+    // If it's a hash link on the same page, scroll smoothly
+    if (item.link.startsWith('#')) {
+      e.preventDefault();
+      const element = document.querySelector(item.link);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
 
   return (
     <motion.header
@@ -49,10 +89,13 @@ const Header = ({ settings }) => {
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-8" data-testid="desktop-nav">
-            {navItems.map((item) => (
+            {menuItems.map((item) => (
               <a
-                key={item.label}
-                href={item.href}
+                key={item.id}
+                href={item.link}
+                onClick={(e) => handleNavClick(item, e)}
+                target={item.is_external ? '_blank' : undefined}
+                rel={item.is_external ? 'noopener noreferrer' : undefined}
                 className="text-sm font-medium text-gray-300 hover:text-white transition-colors relative group"
               >
                 {item.label}
@@ -93,11 +136,13 @@ const Header = ({ settings }) => {
           data-testid="mobile-menu"
         >
           <nav className="px-6 py-6 flex flex-col gap-4">
-            {navItems.map((item) => (
+            {menuItems.map((item) => (
               <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
+                key={item.id}
+                href={item.link}
+                onClick={(e) => handleNavClick(item, e)}
+                target={item.is_external ? '_blank' : undefined}
+                rel={item.is_external ? 'noopener noreferrer' : undefined}
                 className="text-lg font-medium text-gray-300 hover:text-white transition-colors py-2"
               >
                 {item.label}

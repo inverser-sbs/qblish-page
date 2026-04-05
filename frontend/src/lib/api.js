@@ -161,4 +161,23 @@ export const adminGetUploads = (username, password) =>
 export const adminDeleteUpload = (filename, username, password) => 
   api.delete(`/admin/uploads/${filename}`, getAdminConfig(username, password));
 
+// Menu Management
+export const fetchMenu = (location = 'header') => 
+  api.get('/menu', { params: { location } });
+
+export const adminGetMenu = (username, password, location = null) => 
+  api.get('/admin/menu', { 
+    ...getAdminConfig(username, password),
+    params: location ? { location } : {}
+  });
+
+export const adminCreateMenuItem = (data, username, password) => 
+  api.post('/admin/menu', data, getAdminConfig(username, password));
+
+export const adminUpdateMenuItem = (id, data, username, password) => 
+  api.put(`/admin/menu/${id}`, data, getAdminConfig(username, password));
+
+export const adminDeleteMenuItem = (id, username, password) => 
+  api.delete(`/admin/menu/${id}`, getAdminConfig(username, password));
+
 export default api;
