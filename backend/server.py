@@ -205,7 +205,13 @@ class Service(BaseModel):
     features: List[str] = []
     cta_text: str = "Saber más"
     cta_link: str = "#contacto"
+    # Layout configuration
     order: int = 0
+    layout_size: str = "small"  # small, medium, large, featured
+    col_span: int = 1  # 1 or 2
+    row_span: int = 1  # 1 or 2
+    image_url: Optional[str] = None
+    show_image: bool = False
     is_active: bool = True
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -219,6 +225,11 @@ class ServiceCreate(BaseModel):
     cta_text: str = "Saber más"
     cta_link: str = "#contacto"
     order: int = 0
+    layout_size: str = "small"
+    col_span: int = 1
+    row_span: int = 1
+    image_url: Optional[str] = None
+    show_image: bool = False
     is_active: bool = True
 
 class Testimonial(BaseModel):

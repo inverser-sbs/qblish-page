@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { Brain, Handshake, Briefcase, Sparkles, ArrowRight } from 'lucide-react';
+import { Brain, Handshake, Briefcase, Sparkles, Target, Rocket, Users, Award, Lightbulb, TrendingUp, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const iconMap = {
@@ -9,6 +9,12 @@ const iconMap = {
   Handshake: Handshake,
   Briefcase: Briefcase,
   Sparkles: Sparkles,
+  Target: Target,
+  Rocket: Rocket,
+  Users: Users,
+  Award: Award,
+  Lightbulb: Lightbulb,
+  TrendingUp: TrendingUp,
 };
 
 const ServiceCard = ({ service, index, isInView, styles }) => {
@@ -17,84 +23,108 @@ const ServiceCard = ({ service, index, isInView, styles }) => {
   const cardBorder = styles?.card_border_color || 'rgba(255,255,255,0.15)';
   const textColor = styles?.text_color || '#FFFFFF';
   
+  // Layout based on service configuration
+  const colSpan = service.col_span || 1;
+  const rowSpan = service.row_span || 1;
+  const isFeatured = colSpan === 2 && rowSpan === 2;
+  const isLarge = colSpan === 2 || rowSpan === 2;
+  const showImage = service.show_image && service.image_url;
+  
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, delay: index * 0.1 }}
-      className={`rounded-2xl p-8 card-hover group backdrop-blur-xl ${
-        index === 0 ? 'lg:col-span-2 lg:row-span-2' : ''
-      }`}
+      className={`rounded-2xl overflow-hidden card-hover group backdrop-blur-xl relative`}
       style={{ 
         backgroundColor: cardBg,
-        border: `1px solid ${cardBorder}`
+        border: `1px solid ${cardBorder}`,
+        gridColumn: `span ${colSpan}`,
+        gridRow: `span ${rowSpan}`,
       }}
       data-testid={`service-card-${index}`}
     >
-      {/* Icon */}
-      <div 
-        className="w-14 h-14 rounded-xl flex items-center justify-center mb-6 transition-all duration-300 group-hover:scale-110"
-        style={{ backgroundColor: `${service.color}20` }}
-      >
-        <IconComponent 
-          className="w-7 h-7 transition-colors duration-300" 
-          style={{ color: service.color }}
-        />
-      </div>
+      {/* Background Image */}
+      {showImage && (
+        <div className="absolute inset-0">
+          <img 
+            src={service.image_url} 
+            alt={service.title}
+            className="w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-500"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+        </div>
+      )}
 
       {/* Content */}
-      <div>
-        <span 
-          className="text-xs tracking-wider uppercase block mb-2"
-          style={{ color: `${textColor}66` }}
-        >
-          {service.subtitle}
-        </span>
-        <h3 
-          className="text-xl lg:text-2xl font-bold mb-4 transition-colors group-hover:text-[#FF8C42]"
-          style={{ color: textColor }}
-          data-testid={`service-title-${index}`}
-        >
-          {service.title}
-        </h3>
-        <p 
-          className="mb-6 leading-relaxed"
-          style={{ color: `${textColor}99` }}
-        >
-          {service.description}
-        </p>
-
-        {/* Features (only on featured card) */}
-        {index === 0 && service.features && (
-          <ul className="space-y-2 mb-6">
-            {service.features.map((feature, idx) => (
-              <li 
-                key={idx} 
-                className="flex items-center gap-2 text-sm"
-                style={{ color: `${textColor}CC` }}
-              >
-                <span 
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: '#FF8C42' }}
-                />
-                {feature}
-              </li>
-            ))}
-          </ul>
+      <div className={`relative h-full flex flex-col ${isFeatured ? 'p-10' : isLarge ? 'p-8' : 'p-6'}`}>
+        {/* Icon */}
+        {!showImage && (
+          <div 
+            className={`${isFeatured ? 'w-16 h-16' : 'w-12 h-12'} rounded-xl flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110`}
+            style={{ backgroundColor: `${service.color}20` }}
+          >
+            <IconComponent 
+              className={`${isFeatured ? 'w-8 h-8' : 'w-6 h-6'} transition-colors duration-300`}
+              style={{ color: service.color }}
+            />
+          </div>
         )}
 
-        {/* CTA */}
-        <Button 
-          asChild
-          variant="ghost" 
-          className="p-0 h-auto font-medium group/btn hover:bg-transparent"
-          style={{ color: styles?.accent_color || '#6A4C93' }}
-        >
-          <a href={service.cta_link}>
-            {service.cta_text}
-            <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
-          </a>
-        </Button>
+        {/* Text Content */}
+        <div className={`flex-1 ${showImage ? 'mt-auto' : ''}`}>
+          <span 
+            className="text-xs tracking-wider uppercase block mb-2"
+            style={{ color: showImage ? `${textColor}99` : `${textColor}66` }}
+          >
+            {service.subtitle}
+          </span>
+          <h3 
+            className={`${isFeatured ? 'text-2xl lg:text-3xl' : isLarge ? 'text-xl lg:text-2xl' : 'text-lg lg:text-xl'} font-bold mb-3 transition-colors group-hover:text-[#FF8C42]`}
+            style={{ color: textColor }}
+            data-testid={`service-title-${index}`}
+          >
+            {service.title}
+          </h3>
+          <p 
+            className={`${isFeatured ? 'text-base' : 'text-sm'} mb-4 leading-relaxed ${isFeatured ? '' : 'line-clamp-3'}`}
+            style={{ color: `${textColor}99` }}
+          >
+            {service.description}
+          </p>
+
+          {/* Features (show on larger cards) */}
+          {isLarge && service.features && service.features.length > 0 && (
+            <ul className="space-y-2 mb-4">
+              {service.features.slice(0, isFeatured ? 6 : 3).map((feature, idx) => (
+                <li 
+                  key={idx} 
+                  className="flex items-center gap-2 text-sm"
+                  style={{ color: `${textColor}CC` }}
+                >
+                  <span 
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{ backgroundColor: '#FF8C42' }}
+                  />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {/* CTA */}
+          <Button 
+            asChild
+            variant="ghost" 
+            className="p-0 h-auto font-medium group/btn hover:bg-transparent mt-auto"
+            style={{ color: styles?.accent_color || '#6A4C93' }}
+          >
+            <a href={service.cta_link}>
+              {service.cta_text}
+              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
+            </a>
+          </Button>
+        </div>
       </div>
     </motion.div>
   );
@@ -121,11 +151,17 @@ const ServicesSection = ({ services, styles }) => {
       color: '#6A4C93',
       features: ['Desarrollo de potencial', 'Transformación personal'],
       cta_text: 'Saber más',
-      cta_link: '#contacto'
+      cta_link: '#contacto',
+      layout_size: 'small',
+      col_span: 1,
+      row_span: 1
     }
   ];
 
-  const serviceList = services?.length > 0 ? services : defaultServices;
+  // Sort services by order and filter active ones
+  const serviceList = services?.length > 0 
+    ? services.filter(s => s.is_active !== false).sort((a, b) => (a.order || 0) - (b.order || 0))
+    : defaultServices;
 
   return (
     <section 
@@ -164,8 +200,11 @@ const ServicesSection = ({ services, styles }) => {
           </p>
         </motion.div>
 
-        {/* Bento Grid */}
-        <div className="bento-grid">
+        {/* Dynamic Bento Grid */}
+        <div 
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 auto-rows-[minmax(200px,auto)]"
+          style={{ gridAutoFlow: 'dense' }}
+        >
           {serviceList.map((service, index) => (
             <ServiceCard 
               key={service.id} 

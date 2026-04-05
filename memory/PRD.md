@@ -23,7 +23,7 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 ### Frontend (React + Tailwind + Framer Motion)
 - [x] Hero Section con imagen profesional y CTAs
 - [x] About Section con historia personal y estadísticas
-- [x] Services Section (Bento Grid) - 4 servicios Inverser
+- [x] **Services Section (Bento Grid Configurable)** - Layout dinámico por servicio
 - [x] Testimonials Section con carousel
 - [x] Blog Section con preview de artículos
 - [x] Contact Section con formulario completo
@@ -31,7 +31,7 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - [x] Footer con redes sociales
 - [x] Blog Page completo
 - [x] Blog Post Page individual
-- [x] **Renderizado de Widgets HTML** en ubicaciones configurables
+- [x] Renderizado de Widgets HTML en ubicaciones configurables
 
 ### Admin Panel
 - [x] Login seguro con autenticación HTTP Basic
@@ -39,13 +39,14 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - [x] Editor de Configuración General
 - [x] Editor de Hero Section con estilos de colores y tipografía
 - [x] Editor de Sobre Mí con estilos de colores y tipografía
-- [x] CRUD de Servicios + Editor de Estilos
+- [x] **CRUD de Servicios con Layout Bento Grid configurable**
+- [x] Editor de Estilos de Servicios
 - [x] CRUD de Testimonios + Editor de Estilos
 - [x] CRUD de Blog Posts + Editor de Estilos
 - [x] Editor de Estilos de Contacto
 - [x] Gestión de Contactos/Leads con estados
-- [x] **Biblioteca de Medios** - Subida y gestión de imágenes
-- [x] **Widgets HTML** - Creación y gestión de código HTML personalizado
+- [x] Biblioteca de Medios - Subida y gestión de imágenes
+- [x] Widgets HTML - Creación y gestión de código HTML personalizado
 
 ### Backend (FastAPI + MongoDB)
 - [x] API RESTful completa
@@ -76,6 +77,24 @@ Crear una web profesional para Noel Rivera, Agile Business Coach con 18+ años d
 - **Endpoint**: PUT /api/admin/contacts/{id}/status
 - **Body JSON**: `{"status": "string", "notes": "string"}`
 - **Estados válidos**: new, contacted, converted, archived
+
+### 4. Layout Bento Grid para Servicios (NUEVO)
+- **Tamaños disponibles**:
+  - `small` (1x1): Compacto, ideal para servicios secundarios
+  - `medium` (1x2): Alto, para servicios con más detalle
+  - `large` (2x1): Ancho, para destacar horizontalmente
+  - `featured` (2x2): Grande, para el servicio principal
+- **Campos añadidos al modelo Service**:
+  - `layout_size`: Preset de tamaño
+  - `col_span`: Columnas que ocupa (1-2)
+  - `row_span`: Filas que ocupa (1-2)
+  - `image_url`: Imagen opcional del servicio
+  - `show_image`: Toggle para mostrar imagen vs icono
+- **Admin Features**:
+  - Vista previa del grid en tiempo real
+  - Selector visual de tamaños
+  - Reordenamiento con flechas
+  - Subida de imagen por servicio
 
 ## Paleta de Colores
 - Azul Autoridad: #1A2B48
